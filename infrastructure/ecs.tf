@@ -10,7 +10,7 @@ locals {
     ACTIVE_STORAGE_S3_BUCKET = aws_s3_bucket.activestorage.id
     ACTIVE_STORAGE_S3_REGION = aws_s3_bucket.activestorage.bucket_region
     ACTIVE_STORAGE_TRANSFORM_LAMBDA = try(aws_lambda_function.image_transform[0].function_name, "")
-    PARTIES_FULL_DOMAIN      = local.main_domain
+    PARTIES_FULL_DOMAIN      = local.public_site_domain
     PARTIES_BASE_DOMAIN      = var.root_domain
     SES_REGION               = "us-east-1"
     SES_CONFIGURATION_SET    = aws_sesv2_configuration_set.invites.configuration_set_name
