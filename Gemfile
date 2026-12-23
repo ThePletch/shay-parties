@@ -48,17 +48,19 @@ gem "bootstrap_form", "~> 5"
 gem "humanize", "~> 3.1"
 
 gem "vite_rails", "~> 3.0"
+gem "rack-proxy", "~> 2.0"
 
 group :development, :test do
   # Fallback only in dev, production offloads image processing to Lambda
   gem 'image_processing', '~> 1.2'
   gem 'ffi', '~> 1.15.5'
   # Call 'byebug' anywhere in the code to stop execution and get a debugger console
-  gem 'byebug', platform: :mri
+  gem 'byebug', '~> 13.0', platform: :mri
 end
 
 group :development do
   gem 'listen'
+  gem 'rdoc', '~> 8.0'
   # Access an IRB console on exception pages or by using <%= console %> anywhere in the code.
   gem 'web-console', '>= 3.3.0'
 end
@@ -68,6 +70,6 @@ group :test do
   gem 'rails-controller-testing', '~> 1.0'
   gem 'factory_bot_rails', '~> 6.2'
   gem 'capybara', '~> 3.35'
-  gem 'cuprite', '~> 0.15'
+  gem 'cuprite', '~> 0.22.0'
   gem 'database_cleaner', '~> 2.0'
 end
