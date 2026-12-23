@@ -71,7 +71,7 @@ describe EventsController do
   describe "GET show" do
     it "finds an event" do
       event = FactoryBot.create(:event)
-      get :show, params: {id: event.id}
+      get :show, params: {id: event.to_param}
       expect(assigns(:event)).to eq event
     end
 
@@ -86,14 +86,14 @@ describe EventsController do
       user = FactoryBot.create(:user)
       sign_in user
 
-      expect { get :edit, params: {id: event.id} }.to raise_error(ActiveRecord::RecordNotFound)
+      expect { get :edit, params: {id: event.to_param} }.to raise_error(ActiveRecord::RecordNotFound)
     end
 
     it "finds an event and builds an address for it if it doesn't have one" do
       event = FactoryBot.create(:event, address: nil)
       sign_in event.owner
 
-      get :edit, params: {id: event.id}
+      get :edit, params: {id: event.to_param}
       expect(assigns(:event)).to eq event
       expect(assigns(:event).address).to be_a_new(Address)
     end
@@ -174,14 +174,14 @@ describe EventsController do
       user = FactoryBot.create(:user)
       sign_in user
 
-      expect { patch :update, params: {id: event.id} }.to raise_error(ActiveRecord::RecordNotFound)
+      expect { patch :update, params: {id: event.to_param} }.to raise_error(ActiveRecord::RecordNotFound)
     end
 
     it "updates the event" do
       event = FactoryBot.create(:event)
       new_title = event.title + " AAAAA"
       sign_in event.owner
-      patch :update, params: {id: event.id, event: {
+      patch :update, params: {id: event.to_param, event: {
         title: new_title
       }}
 
@@ -193,7 +193,7 @@ describe EventsController do
       sign_in event.owner
 
       patch :update, params: {
-        id: event.id,
+        id: event.to_param,
         event: {
           polls_attributes: {
             "1700000000001" => {
@@ -218,13 +218,13 @@ describe EventsController do
       user = FactoryBot.create(:user)
       sign_in user
 
-      expect { delete :destroy, params: {id: event.id} }.to raise_error(ActiveRecord::RecordNotFound)
+      expect { delete :destroy, params: {id: event.to_param} }.to raise_error(ActiveRecord::RecordNotFound)
     end
 
     it "deletes the event and redirects to the host's events list" do
       event = FactoryBot.create(:event)
       sign_in event.owner
-      delete :destroy, params: {id: event.id}
+      delete :destroy, params: {id: event.to_param}
 
       expect(Event.find_by(id: event.id)).to be_nil
       expect(response).to redirect_to(hosted_events_path)

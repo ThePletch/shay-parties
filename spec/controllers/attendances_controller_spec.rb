@@ -9,14 +9,14 @@ describe AttendancesController do
 
     context "when unauthenticated" do
       it "rejects requests with no guest information" do
-        post :create, params: {event_id: @event.id, attendance: {rsvp_status: "Yes"}, attendee_attributes: {name: nil, email: nil}}
+        post :create, params: {event_id: @event.to_param, attendance: {rsvp_status: "Yes"}, attendee_attributes: {name: nil, email: nil}}
         expect(response).to have_http_status(:unprocessable_content)
         expect(@event.attendances).to be_empty
       end
 
       it "registers a guest attendance when info is provided" do
         post :create, params: {
-          event_id: @event.id,
+          event_id: @event.to_param,
           attendance: {
             rsvp_status: "Yes",
             attendee_attributes: {name: "Steve", email: "steve@steve.steve"},
@@ -32,7 +32,7 @@ describe AttendancesController do
 
       it "registers a guest attendance with plus-ones" do
         post :create, params: {
-          event_id: @event.id,
+          event_id: @event.to_param,
           attendance: {
             rsvp_status: "Yes",
             plus_ones_attributes: {
@@ -61,7 +61,7 @@ describe AttendancesController do
         existing_attendance = FactoryBot.create(:attendance, event: @event)
         plus_one = FactoryBot.create(:guest_attendance, parent_attendance: existing_attendance, event: @event)
         post :create, params: {
-          event_id: @event.id,
+          event_id: @event.to_param,
           attendance: {
             rsvp_status: "Yes",
             attendee_attributes: {name: "New Name", email: plus_one.attendee.email},
@@ -81,7 +81,7 @@ describe AttendancesController do
 
       it "creates an attendance" do
         post :create, params: {
-          event_id: @event.id,
+          event_id: @event.to_param,
           attendance: {rsvp_status: "Yes"}
         }
         expect(@event.attendances.count).to eq 1
@@ -93,7 +93,7 @@ describe AttendancesController do
 
       it "registers an attendance with plus-ones" do
         post :create, params: {
-          event_id: @event.id,
+          event_id: @event.to_param,
           attendance: {
             rsvp_status: "Yes",
             plus_ones_attributes: {
@@ -117,7 +117,7 @@ describe AttendancesController do
         guest_user = FactoryBot.create(:guest, email: @user.email)
         plus_one = FactoryBot.create(:guest_attendance, parent_attendance: existing_attendance, event: @event, attendee: guest_user)
         post :create, params: {
-          event_id: @event.id,
+          event_id: @event.to_param,
           attendance: {rsvp_status: "Yes"},
         }
         expect(@event.attendances.count).to eq 2

@@ -93,12 +93,12 @@ class EventsController < ApplicationController
   end
 
   def set_event
-    @event = Event.includes(*EventsController::PRELOAD).friendly.find(params[:id])
+    @event = Event.includes(*EventsController::PRELOAD).friendly.find_by_friendly_id(params[:id])
   end
 
   # ensures that the event being access is owned by the current user
   def set_owned_event
-    @event = current_user.managed_events.includes(*EventsController::PRELOAD).friendly.find(params[:id])
+    @event = current_user.managed_events.includes(*EventsController::PRELOAD).friendly.find_by_friendly_id(params[:id])
   end
 
   def load_prior_addresses
