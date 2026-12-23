@@ -34,9 +34,7 @@ Rails.application.configure do
   # Force direct upload URL to use HTTPS instead of HTTP by default.
   config.force_https_in_direct_uploads_url = true
 
-  # Use the lowest log level to ensure availability of diagnostic information
-  # when problems arise.
-  config.log_level = :debug
+  config.log_level = :info
 
   # Prepend all log lines with the following tags.
   config.log_tags = [ :request_id ]

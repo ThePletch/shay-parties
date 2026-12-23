@@ -39,6 +39,8 @@ Rails.application.configure do
 
   config.active_storage.service = :local
 
+  config.log_level = :debug
+
   # Print deprecation notices to the Rails logger.
   config.active_support.deprecation = :log
 
