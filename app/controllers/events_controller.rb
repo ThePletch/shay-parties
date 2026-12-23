@@ -2,6 +2,7 @@ class EventsController < ApplicationController
   before_action :authenticate_user!, except: [:show, :ical]
   before_action :require_confirmed_email!, only: [:new, :create]
   before_action :set_event, only: [:show, :ical]
+  before_action :remember_guest_guid, only: :show
   before_action :set_owned_event, only: [:edit, :update, :destroy]
   before_action :load_prior_addresses, only: [:new, :edit, :create, :update]
 
@@ -94,6 +95,16 @@ class EventsController < ApplicationController
 
   def set_event
     @event = Event.includes(*EventsController::PRELOAD).friendly.find(params[:id])
+  end
+
+  def remember_guest_guid
+    return if user_signed_in?
+
+    guid = params[:guest_guid].presence
+    return if guid.blank?
+    return unless Guest.exists?(guid: guid)
+
+    GuestGuidCookie.new(cookies).write(@event, guid)
   end
 
   # ensures that the event being access is owned by the current user

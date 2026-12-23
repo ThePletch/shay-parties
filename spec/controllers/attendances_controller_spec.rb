@@ -162,13 +162,24 @@ describe AttendancesController do
           expect(Guest.find_by(id: @guest.id)).to be_nil
         end
 
+        it "updates the rsvp from the event cookie without a guest guid" do
+          request.cookies["guest_guid_#{@event.id}"] = @guest.guid
+          patch :update, params: {
+            id: @attendance.id,
+            event_id: @event.id,
+            attendance: {rsvp_status: 'No'}
+          }
+          expect(response).to redirect_to(event_path(@event))
+          expect(@attendance.reload.rsvp_status).to eq 'No'
+        end
+
         it "updates the rsvp status" do
           patch :update, params: {
             id: @attendance.id,
             guest_guid: @guest.guid,
             attendance: {rsvp_status: 'Maybe'}
           }
-          expect(response).to redirect_to(event_path(@event, guest_guid: @guest.guid))
+          expect(response).to redirect_to(event_path(@event))
           expect(@attendance.reload.rsvp_status).to eq 'Maybe'
         end
 
@@ -180,7 +191,7 @@ describe AttendancesController do
             guest_guid: @guest.guid,
             attendance: {rsvp_status: 'Maybe'}
           }
-          expect(response).to redirect_to(event_path(@event, guest_guid: @guest.guid))
+          expect(response).to redirect_to(event_path(@event))
           expect(@attendance.reload.rsvp_status).to eq 'Maybe'
           expect(some_other_attendance.reload.rsvp_status).to eq 'Yes'
           expect(some_guest_attendance.reload.rsvp_status).to eq 'Yes'
@@ -281,7 +292,7 @@ describe AttendancesController do
             id: some_other_attendance.id,
             guest_guid: @guest.guid
           }
-          expect(response).to redirect_to(event_path(@event, guest_guid: @guest.guid))
+          expect(response).to redirect_to(event_path(@event))
           expect(Attendance.find_by(id: some_other_attendance.id)).to be_persisted
         end
 

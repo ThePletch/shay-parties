@@ -39,7 +39,37 @@ describe CommentsController do
         }
       }.to change(Comment, :count).by(1)
 
-      expect(response).to redirect_to(event_path(event, guest_guid: guest.guid))
+      expect(response).to redirect_to(event_path(event))
+    end
+
+    it "lets a guest comment from the event cookie when the route uses the event slug" do
+      guest = FactoryBot.create(:guest)
+      FactoryBot.create(:attendance, event: event, attendee: guest)
+      request.cookies["guest_guid_#{event.id}"] = guest.guid
+
+      expect {
+        post :create, params: {
+          event_id: event.to_param,
+          comment: { body: "From the cookie" },
+        }
+      }.to change(Comment, :count).by(1)
+
+      expect(Comment.last.creator).to eq guest
+    end
+
+    it "does not treat a numbered slug as another event id" do
+      guest = FactoryBot.create(:guest)
+      FactoryBot.create(:attendance, event: event, attendee: guest)
+      request.cookies["guest_guid_#{event.id}"] = guest.guid
+
+      expect {
+        post :create, params: {
+          event_id: "#{event.id}-not-this-event",
+          comment: { body: "Wrong event" },
+        }
+      }.not_to change(Comment, :count)
+
+      expect(response).to redirect_to(new_user_session_path)
     end
   end
 

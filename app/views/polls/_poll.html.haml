@@ -13,7 +13,7 @@
   - poll_form_id = "poll_#{poll.id}_response_form"
   = form_for form_object, html: {id: poll_form_id} do |f|
     - if current_user.nil?
-      = hidden_field_tag :guest_guid, params[:guest_guid]
+      = hidden_field_tag :event_id, poll.event_id
     = fields_for :respondent do |respondent_form|
       = respondent_form.hidden_field :name
       = respondent_form.hidden_field :email
@@ -34,4 +34,4 @@
       - submit_label = poll_response.persisted? ? t('poll_response.form.update') : t('poll_response.form.create')
       = submit_tag submit_label, form: poll_form_id, class: 'btn btn-sm btn-secondary'
       - if poll_response.persisted?
-        = button_to t('poll_response.form.destroy'), poll_response_path(poll_response, guest_guid: params[:guest_guid]), method: :delete, class: 'btn btn-sm btn-outline-danger', form: confirm_form(t('poll_response.form.confirm_destroy'), class: 'd-inline')
+        = button_to t('poll_response.form.destroy'), poll_response_path(poll_response, event_id: poll.event_id), method: :delete, class: 'btn btn-sm btn-outline-danger', form: confirm_form(t('poll_response.form.confirm_destroy'), class: 'd-inline')

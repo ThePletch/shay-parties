@@ -30,6 +30,9 @@ Rails.application.configure do
 
   # Force all access to the app over SSL, use Strict-Transport-Security, and use secure cookies.
   config.force_ssl = false
+  # CloudFront terminates TLS and calls the origin over HTTP. Treat those requests
+  # as HTTPS so Secure cookies are written instead of dropped.
+  config.assume_ssl = true
 
   # Force direct upload URL to use HTTPS instead of HTTP by default.
   config.force_https_in_direct_uploads_url = true

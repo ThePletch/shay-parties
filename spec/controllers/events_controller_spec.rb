@@ -78,6 +78,84 @@ describe EventsController do
     it "errors if there is no such event" do
       expect { get :show, params: {id: 999999} }.to raise_error(ActiveRecord::RecordNotFound)
     end
+
+    it "stores a guest guid from the url in a cookie for that event" do
+      event = FactoryBot.create(:event)
+      guest = FactoryBot.create(:guest)
+      other_event = FactoryBot.create(:event)
+      request.cookies["guest_guid_#{event.id}"] = "previous-guid"
+
+      get :show, params: {id: event.id, guest_guid: guest.guid}
+
+      expect(cookies["guest_guid_#{event.id}"]).to eq guest.guid
+      expect(cookies["guest_guid_#{other_event.id}"]).to be_nil
+      expect(assigns(:authenticated_user)).to eq guest
+      header = response.headers["Set-Cookie"]
+      expect(header).to include("guest_guid_#{event.id}=#{guest.guid}")
+      expect(header).to match(/httponly/i)
+      expect(header).to match(/samesite=lax/i)
+    end
+
+    it "leaves the stored guid in place when the url guid is not a guest" do
+      event = FactoryBot.create(:event)
+      guest = FactoryBot.create(:guest)
+      request.cookies["guest_guid_#{event.id}"] = guest.guid
+
+      get :show, params: {id: event.id, guest_guid: "not-a-guest"}
+
+      expect(cookies["guest_guid_#{event.id}"]).to eq guest.guid
+      expect(assigns(:authenticated_user)).to be_nil
+    end
+
+    it "does not store a url guid while a user is signed in" do
+      event = FactoryBot.create(:event)
+      guest = FactoryBot.create(:guest)
+      sign_in FactoryBot.create(:user)
+
+      get :show, params: {id: event.id, guest_guid: guest.guid}
+
+      expect(cookies["guest_guid_#{event.id}"]).to be_nil
+      expect(assigns(:authenticated_user)).to be_a(User)
+    end
+
+    it "recognizes a guest from that event's cookie when the url has no guid" do
+      event = FactoryBot.create(:event)
+      guest = FactoryBot.create(:guest, name: "Ada Lovelace", email: "ada@example.com")
+      attendance = FactoryBot.create(:guest_attendance, event: event, attendee: guest, rsvp_status: "Yes")
+      other_event = FactoryBot.create(:event)
+      request.cookies["guest_guid_#{other_event.id}"] = FactoryBot.create(:guest).guid
+      request.cookies["guest_guid_#{event.id}"] = guest.guid
+
+      get :show, params: {id: event.id}
+
+      expect(assigns(:authenticated_user)).to eq guest
+      expect(assigns(:attendance)).to eq attendance
+    end
+
+    it "does not let another event's guest cookie authenticate this event" do
+      event = FactoryBot.create(:event)
+      other_event = FactoryBot.create(:event)
+      guest = FactoryBot.create(:guest)
+      request.cookies["guest_guid_#{other_event.id}"] = guest.guid
+
+      get :show, params: {id: event.id}
+
+      expect(assigns(:authenticated_user)).to be_nil
+      expect(cookies["guest_guid_#{event.id}"]).to be_nil
+    end
+
+    it "keeps a signed-in user when an event guest cookie is present" do
+      event = FactoryBot.create(:event)
+      user = FactoryBot.create(:user)
+      guest = FactoryBot.create(:guest)
+      sign_in user
+      request.cookies["guest_guid_#{event.id}"] = guest.guid
+
+      get :show, params: {id: event.id}
+
+      expect(assigns(:authenticated_user)).to eq user
+      expect(cookies["guest_guid_#{event.id}"]).to be_nil
+    end
   end
 
   describe "GET edit" do

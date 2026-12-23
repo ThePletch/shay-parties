@@ -44,7 +44,7 @@ class AttendancesController < ApplicationController
     if @attendance.destroy
       redirect_to event_path(@attendance.event), {notice: t('attendance.destroyed')}
     else
-      redirect_to event_path(@attendance.event, guest_guid: params[:guest_guid]), {alert: t('destroyed_failed')}
+      redirect_to event_path(@attendance.event), {alert: t('destroyed_failed')}
     end
   end
 
@@ -58,12 +58,12 @@ class AttendancesController < ApplicationController
 
     if result
       if @attendance.persisted?
-        redirect_to event_path(@event, guest_guid: @attendance.attendee.try(:guid)), notice: t('attendance.updated')
+        redirect_to event_path(@event), notice: t('attendance.updated')
       else
         redirect_to event_path(@event), notice: t('attendance.destroyed')
       end
     else
-      redirect_to event_path(@event, guest_guid: params[:guest_guid]), status: :unprocessable_entity
+      redirect_to event_path(@event), status: :unprocessable_entity
     end
   end
 
@@ -115,7 +115,7 @@ class AttendancesController < ApplicationController
     ]
 
     if permissible_states.lazy.none?{|state| state.call }
-      redirect_to event_path(@attendance.event, guest_guid: params[:guest_guid]), alert: t('attendance.rejection.unauthorized_removal')
+      redirect_to event_path(@attendance.event), alert: t('attendance.rejection.unauthorized_removal')
     end
   end
 

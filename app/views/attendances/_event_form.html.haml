@@ -14,7 +14,7 @@
   - if signed_in_user
     = form.hidden_field :user_id, value: current_user.id
   - else
-    = hidden_field_tag :guest_guid, params[:guest_guid]
+    = hidden_field_tag :event_id, event.id
   .rsvp-choices.justify-content-center
     - choice_labels.each do |value, label|
       - choice_id = "attendance_rsvp_status_#{value.downcase}"

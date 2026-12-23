@@ -13,7 +13,7 @@ class CommentsController < ApplicationController
       message = {alert: t('comment.updated_failed') + "#{@comment.errors}"}
     end
 
-    redirect_to event_path(@comment.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@comment.event), message
   end
 
   def destroy
@@ -23,7 +23,7 @@ class CommentsController < ApplicationController
       message = {alert: t('comment.destroyed_failed')}
     end
 
-    redirect_to event_path(@comment.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@comment.event), message
   end
 
   def undelete
@@ -33,7 +33,7 @@ class CommentsController < ApplicationController
       message = {alert: t('comment.undeleted_failed')}
     end
 
-    redirect_to event_path(@comment.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@comment.event), message
   end
 
   def create
@@ -45,7 +45,7 @@ class CommentsController < ApplicationController
       message = {alert: t('comment.created_failed') + "#{@comment.errors}"}
     end
 
-    redirect_to event_path(@comment.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@comment.event), message
   end
 
   def create_reply
@@ -60,7 +60,7 @@ class CommentsController < ApplicationController
       message = {alert: t('comment.created_failed') + "#{@comment.errors}"}
     end
 
-    redirect_to event_path(@comment.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@comment.event), message
   end
 
   private
@@ -84,7 +84,7 @@ class CommentsController < ApplicationController
   def event_path_for_comment_rejection
     event = @event || @parent_comment&.event || @comment&.event
     if event
-      event_path(event, guest_guid: params[:guest_guid])
+      event_path(event)
     else
       root_path
     end

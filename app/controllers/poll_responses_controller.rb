@@ -17,7 +17,7 @@ class PollResponsesController < ApplicationController
       message = {alert: t('poll_response.updated_failed') + "#{@response.errors}"}
     end
 
-    redirect_to event_path(@response.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@response.event), message
   end
 
   def destroy
@@ -27,7 +27,7 @@ class PollResponsesController < ApplicationController
       message = {alert: t('poll_response.destroyed_failed')}
     end
 
-    redirect_to event_path(@response.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@response.event), message
   end
 
   def create
@@ -52,7 +52,7 @@ class PollResponsesController < ApplicationController
       message = {alert: t('poll_response.created_failed') + "#{@response.errors}"}
     end
 
-    redirect_to event_path(@poll.event, guest_guid: params[:guest_guid]), message
+    redirect_to event_path(@poll.event), message
   end
 
   private

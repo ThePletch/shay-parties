@@ -117,6 +117,49 @@ RSpec.describe "event show", type: :system do
     expect(Attendance.find_by(id: plus_one.id)).to be_present
   end
 
+  it "keeps the guest guid in the url after rsvp and remembers it for that event" do
+    event = FactoryBot.create(:event)
+    other_event = FactoryBot.create(:event)
+    visit event_path(event)
+
+    find("label.btn", text: "Going").click
+    fill_in "Name", with: "Maya Chen"
+    fill_in "Email", with: "maya@example.com"
+    click_button "RSVP going"
+
+    guest = Guest.find_by!(email: "maya@example.com")
+    expect(page).to have_current_path(event_path(event, guest_guid: guest.guid))
+    expect(page).to have_text("Maya Chen · maya@example.com")
+
+    visit event_path(event)
+    expect(page).to have_current_path(event_path(event))
+    expect(page).to have_text("Maya Chen · maya@example.com")
+
+    find("label.btn", text: "Maybe").click
+    expect(page).to have_text("RSVP updated.")
+    expect(page).to have_text("Maya Chen · maya@example.com")
+    expect(Guest.find_by!(email: "maya@example.com").attendances.find_by!(event: event).rsvp_status).to eq "Maybe"
+
+    visit event_path(other_event)
+    expect(page).to have_no_css(".rsvp-identity-summary", text: "Maya Chen")
+  end
+
+  it "replaces the remembered guest when the event url specifies a different guid" do
+    event = FactoryBot.create(:event)
+    first = FactoryBot.create(:guest, name: "Ada Lovelace", email: "ada@example.com")
+    second = FactoryBot.create(:guest, name: "Grace Hopper", email: "grace@example.com")
+    FactoryBot.create(:guest_attendance, event: event, attendee: first, rsvp_status: "Yes")
+    FactoryBot.create(:guest_attendance, event: event, attendee: second, rsvp_status: "Maybe")
+
+    visit event_path(event, guest_guid: first.guid)
+    expect(page).to have_text("Ada Lovelace · ada@example.com")
+
+    visit event_path(event, guest_guid: second.guid)
+    visit event_path(event)
+    expect(page).to have_text("Grace Hopper · grace@example.com")
+    expect(page).to have_no_css(".rsvp-identity-summary", text: "Ada Lovelace")
+  end
+
   it "asks a guest for a name and email only after they choose a response" do
     event = FactoryBot.create(:event, title: "Rooftop potluck")
     visit event_path(event)

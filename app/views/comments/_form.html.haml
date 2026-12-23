@@ -1,6 +1,13 @@
 :ruby
   comment ||= Comment.new
   parent_comment ||= nil
+  comment_event = if parent_comment
+    parent_comment.event
+  elsif comment.persisted?
+    comment.event
+  else
+    event
+  end
   if parent_comment
     object = comment
     path = reply_comment_path(parent_comment)
@@ -24,7 +31,7 @@
 .m-2
   = form_with(model: object, url: path, remote: false) do |form|
     = form.hidden_field :parent_id
-    = hidden_field_tag :guest_guid, params[:guest_guid]
+    = hidden_field_tag :event_id, comment_event.id
     - unless parent_comment.nil?
       .replying
         %em= t('comment.view.reply_designation', parent_creator: parent_comment.creator.name)
