@@ -106,7 +106,7 @@ class EventsController < ApplicationController
   end
 
   def event_params
-    params.require(:event).permit(
+    permitted = params.require(:event).permit(
       :title,
       :start_time,
       :end_time,
@@ -134,5 +134,15 @@ class EventsController < ApplicationController
         }
       ]
     )
+
+    if permitted[:address_id].present? && !reusable_address_id?(permitted[:address_id])
+      permitted.except(:address_id)
+    else
+      permitted
+    end
+  end
+
+  def reusable_address_id?(address_id)
+    current_user.addresses.exists?(id: address_id) || @event&.address_id.to_s == address_id.to_s
   end
 end
