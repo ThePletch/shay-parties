@@ -8,27 +8,35 @@ require "aws-sdk-s3"
 require "image_processing/mini_magick"
 
 module ImageTransform
+  ALLOWED_OPERATIONS = %w[resize crop].freeze
+  IMAGEMAGICK_POLICY_DIR = File.expand_path("imagemagick", __dir__)
+
   module_function
 
-  def apply(bucket:, source_key:, transformations:, content_type:)
+  def apply(bucket:, source_key:, transformations:, content_type: nil)
+    operations = build_operations(transformations)
     s3 = Aws::S3::Client.new
 
     Tempfile.create(["source", File.extname(source_key)]) do |source_file|
       s3.get_object(bucket: bucket, key: source_key, response_target: source_file.path)
 
-      output = transform_file(source_file.path, transformations, content_type)
+      identified_type = identify_content_type(source_file.path)
+      unless identified_type
+        raise ArgumentError, "unsupported image type"
+      end
+
+      output = transform_file(source_file.path, operations, identified_type)
 
       {
         statusCode: 200,
         body: Base64.strict_encode64(File.binread(output.path)),
-        contentType: output_content_type(output_format(transformations, content_type))
+        contentType: output_content_type(output_format(identified_type))
       }
     end
   end
 
-  def transform_file(source_path, transformations, content_type)
-    format = output_format(transformations, content_type)
-    operations = build_operations(transformations)
+  def transform_file(source_path, operations, content_type)
+    format = output_format(content_type)
 
     ImageProcessing::MiniMagick
       .source(source_path)
@@ -40,18 +48,35 @@ module ImageTransform
 
   def build_operations(transformations)
     transformations.each_with_object([]) do |(name, argument), list|
+      operation = name.to_s
+      unless ALLOWED_OPERATIONS.include?(operation)
+        raise ArgumentError, "unsupported transformation: #{operation}"
+      end
       next if argument.nil? || argument == ""
+      unless argument.is_a?(String)
+        raise ArgumentError, "invalid transformation argument"
+      end
 
-      list << [name.to_sym, argument]
+      list << [operation.to_sym, argument]
     end
   end
 
-  def output_format(transformations, content_type)
-    format = transformations["format"]
-    format ? format.to_sym : default_format(content_type)
+  def identify_content_type(path)
+    header = File.binread(path, 16)
+    return if header.nil? || header.empty?
+
+    if header.start_with?("\xFF\xD8\xFF".b)
+      "image/jpeg"
+    elsif header.start_with?("\x89PNG\r\n\x1A\n".b)
+      "image/png"
+    elsif header.start_with?("GIF87a") || header.start_with?("GIF89a")
+      "image/gif"
+    elsif header.bytesize >= 12 && header.start_with?("RIFF") && header.byteslice(8, 4) == "WEBP"
+      "image/webp"
+    end
   end
 
-  def default_format(content_type)
+  def output_format(content_type)
     if %w[image/png image/gif].include?(content_type)
       :png
     else
@@ -66,7 +91,21 @@ module ImageTransform
     else "image/jpeg"
     end
   end
+
+  def configure_imagemagick_policy
+    configure_path = [
+      IMAGEMAGICK_POLICY_DIR,
+      *ENV["MAGICK_CONFIGURE_PATH"].to_s.split(File::PATH_SEPARATOR)
+    ].reject(&:empty?).uniq.join(File::PATH_SEPARATOR)
+
+    ENV["MAGICK_CONFIGURE_PATH"] = configure_path
+    MiniMagick.configure do |config|
+      config.cli_env = config.cli_env.merge("MAGICK_CONFIGURE_PATH" => configure_path)
+    end
+  end
 end
+
+ImageTransform.configure_imagemagick_policy
 
 def lambda_handler(event:, context:)
   payload = event.is_a?(String) ? JSON.parse(event) : event

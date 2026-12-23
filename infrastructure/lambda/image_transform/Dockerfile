@@ -14,7 +14,9 @@ RUN dnf install -y ImageMagick && dnf clean all
 
 COPY --from=builder ${LAMBDA_TASK_ROOT}/ ${LAMBDA_TASK_ROOT}/
 COPY handler.rb ${LAMBDA_TASK_ROOT}/
+COPY imagemagick/policy.xml ${LAMBDA_TASK_ROOT}/imagemagick/policy.xml
 
 ENV BUNDLE_PATH=${LAMBDA_TASK_ROOT}/vendor/bundle
+ENV MAGICK_CONFIGURE_PATH=${LAMBDA_TASK_ROOT}/imagemagick
 
 CMD ["handler.lambda_handler"]
