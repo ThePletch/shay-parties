@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  get "/health", to: "health#show"
   post "/webhooks/ses", to: "webhooks/ses#create"
 
   scope "(:locale)", locale: Regexp.union(*I18n.available_locales.map(&:to_s)) do
