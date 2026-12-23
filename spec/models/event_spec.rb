@@ -3,6 +3,15 @@ require 'rails_helper'
 RSpec.describe Event do
   include ActiveJob::TestHelper
 
+  it "assigns an unguessable public token used in URLs" do
+    event = FactoryBot.create(:event)
+
+    expect(event.public_token).to be_present
+    expect(event.to_param).to eq event.public_token
+    expect(event.to_param).not_to eq event.id.to_s
+    expect(event.to_param).not_to eq event.slug
+  end
+
   it "lets you save a valid event" do
     huge_party = Event.new(
       start_time: DateTime.iso8601('2019-05-01T17:00:00+05:00'),

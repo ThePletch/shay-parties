@@ -9,7 +9,7 @@ describe CommentsController do
       sign_in user
 
       expect {
-        post :create, params: { event_id: event.id, comment: { body: "Hello" } }
+        post :create, params: { event_id: event.to_param, comment: { body: "Hello" } }
       }.to change(Comment, :count).by(1)
 
       expect(response).to redirect_to(event_path(event))
@@ -20,7 +20,7 @@ describe CommentsController do
       sign_in user
 
       expect {
-        post :create, params: { event_id: event.id, comment: { body: "Hello" } }
+        post :create, params: { event_id: event.to_param, comment: { body: "Hello" } }
       }.not_to change(Comment, :count)
 
       expect(response).to redirect_to(event_path(event))
@@ -33,7 +33,7 @@ describe CommentsController do
 
       expect {
         post :create, params: {
-          event_id: event.id,
+          event_id: event.to_param,
           guest_guid: guest.guid,
           comment: { body: "Guest hello" },
         }

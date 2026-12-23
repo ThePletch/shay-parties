@@ -71,7 +71,7 @@ describe EventsController do
   describe "GET show" do
     it "finds an event" do
       event = FactoryBot.create(:event)
-      get :show, params: {id: event.id}
+      get :show, params: {id: event.public_token}
       expect(assigns(:event)).to eq event
     end
 

@@ -93,12 +93,28 @@ class EventsController < ApplicationController
   end
 
   def set_event
-    @event = Event.includes(*EventsController::PRELOAD).friendly.find(params[:id])
+    @event = Event.includes(*EventsController::PRELOAD).find_by(public_token: params[:id])
+    return if @event
+
+    legacy_event = Event.friendly.find(params[:id])
+    redirect_to legacy_event_redirect_path(legacy_event)
+  end
+
+  def legacy_event_redirect_path(event)
+    extra_params = request.query_parameters
+    if action_name == "ical"
+      ical_event_path(event, extra_params)
+    else
+      event_path(event, extra_params)
+    end
   end
 
   # ensures that the event being access is owned by the current user
   def set_owned_event
-    @event = current_user.managed_events.includes(*EventsController::PRELOAD).friendly.find(params[:id])
+    @event = Event.find_managed!(
+      current_user.managed_events.includes(*EventsController::PRELOAD),
+      params[:id]
+    )
   end
 
   def load_prior_addresses

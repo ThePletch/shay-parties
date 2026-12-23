@@ -56,7 +56,7 @@ class InvitesController < ApplicationController
   private
 
   def set_owned_event
-    @event = current_user.managed_events.friendly.find(params[:event_id])
+    @event = Event.find_managed!(current_user.managed_events, params[:event_id])
   end
 
   def require_confirmed_email!
