@@ -24,6 +24,7 @@ module ShayParties
     # -- all .rb files in that directory are automatically loaded.
     config.time_zone = "Eastern Time (US & Canada)"
     config.active_record.default_timezone = :local
+    config.log_level = :info
     config.force_https_in_direct_uploads_url = false
     config.autoload_paths << Rails.root.join('lib')
     config.active_storage.track_variants = true

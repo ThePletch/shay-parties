@@ -177,7 +177,7 @@ resource "aws_ecs_task_definition" "main" {
         }
       ]
       healthCheck = {
-        command = [ "CMD-SHELL", "curl -f http://localhost:${var.internal_port}/ || exit 1" ]
+        command = [ "CMD-SHELL", "curl -f http://localhost:${var.internal_port}/health || exit 1" ]
         startPeriod = 30
       }
       logConfiguration = {
