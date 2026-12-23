@@ -153,6 +153,53 @@ describe EventsController do
         expect(assigns(:event)).not_to be_persisted
         expect(assigns(:event)).not_to be_valid
       end
+
+      it "creates an event with nested address attributes" do
+        post :create, params: {event: {
+          title: 'foobar',
+          start_time: 10.minutes.ago,
+          end_time: Time.current,
+          address_attributes: {
+            street: '123 Main Street',
+            city: 'Boston',
+            state: 'MA',
+            zip_code: '02101',
+          },
+        }}
+
+        expect(assigns(:event)).to be_persisted
+        expect(assigns(:event).address.street).to eq '123 Main Street'
+        expect(assigns(:event).address.city).to eq 'Boston'
+      end
+
+      it "reuses an address from one of the current user's events" do
+        prior_event = FactoryBot.create(:event, owner: @user)
+
+        post :create, params: {event: {
+          title: 'foobar',
+          start_time: 10.minutes.ago,
+          end_time: Time.current,
+          address_id: prior_event.address_id,
+        }}
+
+        expect(assigns(:event)).to be_persisted
+        expect(assigns(:event).address_id).to eq prior_event.address_id
+      end
+
+      it "does not attach another user's address" do
+        victim_event = FactoryBot.create(:event)
+
+        post :create, params: {event: {
+          title: 'foobar',
+          start_time: 10.minutes.ago,
+          end_time: Time.current,
+          address_id: victim_event.address_id,
+        }}
+
+        created_event = Event.find_by(title: 'foobar', user_id: @user.id)
+        expect(created_event&.address_id).not_to eq victim_event.address_id
+        expect(victim_event.reload.address.events.map(&:user_id)).to eq [victim_event.user_id]
+      end
     end
   end
 
@@ -209,6 +256,46 @@ describe EventsController do
       event.reload
       expect(event.polls.map(&:question)).to eq ["Hats?"]
       expect(event.polls.includes(:options).flat_map { |poll| poll.options.map(&:choice) }).to eq ["Yes"]
+    end
+
+    it "reuses an address from another of the current user's events" do
+      user = FactoryBot.create(:user)
+      prior_event = FactoryBot.create(:event, owner: user)
+      event = FactoryBot.create(:event, owner: user)
+      sign_in user
+
+      patch :update, params: {id: event.id, event: {
+        address_id: prior_event.address_id,
+      }}
+
+      expect(event.reload.address_id).to eq prior_event.address_id
+    end
+
+    it "keeps the event's current address when that address id is submitted" do
+      event = FactoryBot.create(:event)
+      original_address_id = event.address_id
+      sign_in event.owner
+
+      patch :update, params: {id: event.id, event: {
+        address_id: original_address_id,
+        title: event.title,
+      }}
+
+      expect(event.reload.address_id).to eq original_address_id
+    end
+
+    it "does not attach another user's address" do
+      event = FactoryBot.create(:event)
+      original_address_id = event.address_id
+      victim_event = FactoryBot.create(:event)
+      sign_in event.owner
+
+      patch :update, params: {id: event.id, event: {
+        address_id: victim_event.address_id,
+      }}
+
+      expect(event.reload.address_id).to eq original_address_id
+      expect(victim_event.reload.address.events.map(&:user_id)).to eq [victim_event.user_id]
     end
   end
 
