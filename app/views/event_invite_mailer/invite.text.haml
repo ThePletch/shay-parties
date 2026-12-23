@@ -1,0 +1,8 @@
+!= t(".header", title: @event.title)
+\
+- if @message.present?
+  != t(".note", name: @host.name)
+  \
+  != @message
+  \
+! #{t(".cta")}: #{@event_url}
