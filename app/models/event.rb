@@ -13,10 +13,6 @@ class Event < ApplicationRecord
 
   friendly_id :title, use: :history
 
-  before_validation :assign_public_token
-
-  validates :public_token, presence: true, uniqueness: true
-
   has_many :attendances, dependent: :destroy
 
   # photo for header of event, will be thumbnailed for index view
@@ -43,22 +39,6 @@ class Event < ApplicationRecord
 
     attendance = attendances.find_by(attendee: attendee)
     attendance.present? && attendance.attending?
-  end
-
-  def to_param
-    public_token
-  end
-
-  def self.generate_public_token
-    SecureRandom.urlsafe_base64(16)
-  end
-
-  def self.find_by_public_token!(token)
-    find_by!(public_token: token)
-  end
-
-  def self.find_managed!(scope, param)
-    scope.find_by(public_token: param) || scope.friendly.find(param)
   end
 
   def root_comments
@@ -144,14 +124,5 @@ class Event < ApplicationRecord
 
   def should_generate_new_friendly_id?
     title_changed? || super
-  end
-
-  def assign_public_token
-    return if public_token.present?
-
-    self.public_token = loop do
-      token = self.class.generate_public_token
-      break token unless self.class.exists?(public_token: token)
-    end
   end
 end

@@ -114,6 +114,6 @@ class CommentsController < ApplicationController
   end
 
   def set_event
-    @event = Event.find_by_public_token!(params[:event_id])
+    @event = Event.friendly.find_by_friendly_id(params[:event_id])
   end
 end

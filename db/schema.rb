@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_23_120000) do
+ActiveRecord::Schema[7.2].define(version: 2026_09_06_000002) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -128,9 +128,7 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_23_120000) do
     t.integer "photo_crop_y_offset", default: 0, null: false
     t.boolean "requires_testing", default: false, null: false
     t.integer "plus_one_max", default: -1, null: false
-    t.string "public_token", null: false
     t.index ["address_id"], name: "index_events_on_address_id"
-    t.index ["public_token"], name: "index_events_on_public_token", unique: true
     t.index ["slug"], name: "index_events_on_slug", unique: true
     t.index ["user_id"], name: "index_events_on_user_id"
   end

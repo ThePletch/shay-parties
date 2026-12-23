@@ -4,36 +4,28 @@ RSpec.describe "Event public URLs", type: :request do
   let(:event) { FactoryBot.create(:event, title: "Secret Garden Party") }
 
   describe "GET show" do
-    it "renders the event for the public token" do
+    it "renders the event for the title slug" do
       get event_path(event)
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include(event.title)
     end
 
-    it "does not render the event for a numeric id" do
+    it "does not find the event by numeric id" do
       get "/en/events/#{event.id}"
 
-      expect(response).to redirect_to(event_path(event))
-      expect(response.body).not_to include(event.title)
+      expect(response).to have_http_status(:not_found)
     end
 
-    it "does not render the event for a title slug" do
-      get "/en/events/#{event.slug}"
-
-      expect(response).to redirect_to(event_path(event))
-      expect(response.body).not_to include(event.title)
-    end
-
-    it "does not find an unknown token" do
-      get "/en/events/this-token-does-not-exist"
+    it "does not find an unknown slug" do
+      get "/en/events/this-slug-does-not-exist"
 
       expect(response).to have_http_status(:not_found)
     end
   end
 
   describe "GET ical" do
-    it "returns the calendar for the public token" do
+    it "returns the calendar for the title slug" do
       get ical_event_path(event)
 
       expect(response).to have_http_status(:ok)
@@ -41,22 +33,14 @@ RSpec.describe "Event public URLs", type: :request do
       expect(response.body).to include(event.title)
     end
 
-    it "does not return the calendar for a numeric id" do
+    it "does not find the calendar by numeric id" do
       get "/en/events/#{event.id}/ical"
 
-      expect(response).to redirect_to(ical_event_path(event))
-      expect(response.body).not_to include("BEGIN:VCALENDAR")
+      expect(response).to have_http_status(:not_found)
     end
 
-    it "does not return the calendar for a title slug" do
-      get "/en/events/#{event.slug}/ical"
-
-      expect(response).to redirect_to(ical_event_path(event))
-      expect(response.body).not_to include("BEGIN:VCALENDAR")
-    end
-
-    it "does not find an unknown token" do
-      get "/en/events/this-token-does-not-exist/ical"
+    it "does not find an unknown slug" do
+      get "/en/events/this-slug-does-not-exist/ical"
 
       expect(response).to have_http_status(:not_found)
     end
