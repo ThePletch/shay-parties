@@ -13,8 +13,6 @@ en:
             email:
               blank: Email can't be blank.
   guest:
-    rejection:
-      bad_id: Unrecognized guest ID.
     session:
       title: Manage your RSVP
       intro: "Enter the email you used to RSVP to %{title}. We'll send a link to confirm it's you."

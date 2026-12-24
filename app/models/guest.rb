@@ -12,8 +12,6 @@ class Guest < ApplicationRecord
 
   normalizes :email, with: ->(email) { email.strip.downcase }
 
-  before_create :generate_guid
-
   def guest?
     true
   end
@@ -54,11 +52,5 @@ class Guest < ApplicationRecord
 
   def self.confirmation_verifier
     Rails.application.message_verifier(:guest_email_confirmation)
-  end
-
-  private
-
-  def generate_guid
-    self.guid = SecureRandom.uuid
   end
 end

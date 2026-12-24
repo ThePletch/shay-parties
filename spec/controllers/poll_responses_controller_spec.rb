@@ -9,7 +9,7 @@ describe PollResponsesController do
     end
 
     context "unauthenticated" do
-      it "redirects to the login page when no guest guid" do
+      it "redirects to the login page when the guest is not remembered" do
         post :create, params: {poll_id: @poll.id, poll_response: {poll_option_id: @poll_option.id}}
         expect(response).to redirect_to new_user_session_path
       end
@@ -78,7 +78,7 @@ describe PollResponsesController do
         @other_option = FactoryBot.create(:poll_option, poll: @response.poll)
       end
 
-      it "redirects to the login page when no guest guid" do
+      it "redirects to the login page when the guest is not remembered" do
         patch :update, params: {id: @response.id, poll_response: {poll_option_id: @other_option.id}}
         expect(response).to redirect_to new_user_session_path
       end

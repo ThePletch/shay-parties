@@ -104,7 +104,7 @@ describe EventsController do
       event = FactoryBot.create(:event)
       attendance = FactoryBot.create(:guest_attendance, event: event)
 
-      get :show, params: {id: event.to_param, guest_guid: attendance.attendee.guid}
+      get :show, params: {id: event.to_param, guest_guid: "not-a-real-guest"}
 
       expect(response).to have_http_status(:ok)
       expect(assigns(:authenticated_user)).to be_nil
