@@ -9,6 +9,7 @@ require "image_processing/mini_magick"
 
 module ImageTransform
   ALLOWED_OPERATIONS = %w[resize crop].freeze
+  IGNORED_TRANSFORMATIONS = %w[format].freeze
   IMAGEMAGICK_POLICY_DIR = File.expand_path("imagemagick", __dir__)
 
   module_function
@@ -49,6 +50,7 @@ module ImageTransform
   def build_operations(transformations)
     transformations.each_with_object([]) do |(name, argument), list|
       operation = name.to_s
+      next if IGNORED_TRANSFORMATIONS.include?(operation)
       unless ALLOWED_OPERATIONS.include?(operation)
         raise ArgumentError, "unsupported transformation: #{operation}"
       end
