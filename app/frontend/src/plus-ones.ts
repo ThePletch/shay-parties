@@ -1,12 +1,12 @@
 export function initPlusOnes(root: ParentNode = document): void {
   root.querySelectorAll<HTMLElement>('.rsvp-plus-ones').forEach((section) => {
-    if (section.dataset.plusOnesReady === 'true') {
+    if (section.dataset['plusOnesReady'] === 'true') {
       return;
     }
-    section.dataset.plusOnesReady = 'true';
+    section.dataset['plusOnesReady'] = 'true';
 
     section.querySelector<HTMLButtonElement>('[data-plus-ones-edit]')?.addEventListener('click', () => {
-      section.dataset.plusOnesMode = 'form';
+      section.dataset['plusOnesMode'] = 'form';
     });
 
     section.querySelector<HTMLButtonElement>('[data-plus-ones-cancel]')?.addEventListener('click', () => {
@@ -19,7 +19,7 @@ function cancelPlusOnes(section: HTMLElement): void {
   const rows = section.querySelector<HTMLElement>('[data-dynamic-list-target="rows"]');
   rows?.querySelectorAll<HTMLElement>(':scope > [data-controller~="dynamic-list-record"]').forEach(resetPlusOneRow);
   const saved = section.querySelector('[data-plus-one-summary]') != null;
-  section.dataset.plusOnesMode = saved ? 'summary' : 'form';
+  section.dataset['plusOnesMode'] = saved ? 'summary' : 'form';
   rows?.dispatchEvent(new CustomEvent('dynamic-list-record:changed', { bubbles: true }));
 }
 

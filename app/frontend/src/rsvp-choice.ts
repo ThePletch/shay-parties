@@ -6,17 +6,17 @@ const SUBMIT_LABEL_KEY: Record<string, string> = {
 
 export function initRsvpChoice(root: ParentNode = document): void {
   root.querySelectorAll<HTMLFormElement>('form[data-rsvp-choice]').forEach((form) => {
-    if (form.dataset.rsvpChoiceReady === 'true') {
+    if (form.dataset['rsvpChoiceReady'] === 'true') {
       return;
     }
-    form.dataset.rsvpChoiceReady = 'true';
+    form.dataset['rsvpChoiceReady'] = 'true';
 
     const reveal = form.querySelector<HTMLElement>('[data-rsvp-identity]');
     const summary = form.querySelector<HTMLElement>('[data-rsvp-identity-summary]');
     const edit = form.querySelector<HTMLButtonElement>('[data-rsvp-edit-identity]');
     const submit = form.querySelector<HTMLButtonElement>('[data-rsvp-submit-label]');
     const radios = [...form.querySelectorAll<HTMLInputElement>('input[type="radio"][name="attendance[rsvp_status]"]')];
-    const pending = reveal?.dataset.rsvpIdentity === 'pending';
+    const pending = reveal?.dataset['rsvpIdentity'] === 'pending';
 
     const selected = () => radios.find((radio) => radio.checked);
 
@@ -37,7 +37,7 @@ export function initRsvpChoice(root: ParentNode = document): void {
     radios.forEach((radio) => {
       radio.addEventListener('change', () => {
         syncPendingIdentity();
-        if (form.dataset.rsvpAutosubmit === 'true') {
+        if (form.dataset['rsvpAutosubmit'] === 'true') {
           form.requestSubmit();
         }
       });

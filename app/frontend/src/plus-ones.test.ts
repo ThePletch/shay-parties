@@ -35,7 +35,7 @@ describe('initPlusOnes', () => {
     initPlusOnes();
     section.querySelector<HTMLButtonElement>('[data-plus-ones-cancel]')!.click();
 
-    expect(section.dataset.plusOnesMode).toBe('summary');
+    expect(section.dataset['plusOnesMode']).toBe('summary');
     expect(section.querySelectorAll('[data-controller~="dynamic-list-record"]')).toHaveLength(1);
     expect(kept.value).toBe('Sam');
     expect(section.querySelector<HTMLInputElement>('[data-dynamic-list-record-target="destroy"]')!.value).toBe('0');
