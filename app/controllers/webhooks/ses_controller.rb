@@ -13,6 +13,11 @@ module Webhooks
       end
 
       payload = JSON.parse(body)
+      unless allowed_topic?(payload["TopicArn"])
+        head :forbidden
+        return
+      end
+
       case payload["Type"]
       when "SubscriptionConfirmation", "UnsubscribeConfirmation"
         confirm_subscription(payload["SubscribeURL"])
@@ -28,6 +33,11 @@ module Webhooks
     end
 
     private
+
+    def allowed_topic?(topic_arn)
+      expected = ENV["SES_EVENTS_TOPIC_ARN"].presence
+      expected.nil? || topic_arn == expected
+    end
 
     def confirm_subscription(url)
       return if url.blank?

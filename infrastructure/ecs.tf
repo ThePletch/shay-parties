@@ -14,6 +14,7 @@ locals {
     PARTIES_BASE_DOMAIN      = var.root_domain
     SES_REGION               = "us-east-1"
     SES_CONFIGURATION_SET    = aws_sesv2_configuration_set.invites.configuration_set_name
+    SES_EVENTS_TOPIC_ARN     = aws_sns_topic.ses_events.arn
     SENTRY_DSN               = var.sentry_dsn
   }
 
