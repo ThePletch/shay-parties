@@ -1,6 +1,11 @@
 require 'rails_helper'
 
 describe Poll do
+  it "uses the event owner" do
+    poll = FactoryBot.create(:poll)
+
+    expect(poll.owner).to eq poll.event.owner
+  end
 
   describe "#responses_and_counts" do
     it "counts responses against their options" do
