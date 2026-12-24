@@ -31,7 +31,7 @@ en:
         hello: "Hello %{email},"
         body: "You asked to reset the password for your Parties for All account. Use this link to choose a new password:"
         cta: "Change my password"
-        ignore: "If you did not request a password reset, ignore this email. Your password will not change until you open the link and create a new one."
+        ignore: "If you did not request a password reset from Parties for All, ignore this email. Your password will not change until you open the link and create a new one."
       unlock_instructions:
         subject: Unlock instructions
         hello: "Hello %{email}!"

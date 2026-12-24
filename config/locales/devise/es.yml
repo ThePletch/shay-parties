@@ -25,12 +25,11 @@ es:
         body: 'Usted puede confirmar el correo electrónico de su cuenta a través de este enlace:'
         cta: Confirmar mi cuenta
       reset_password_instructions:
-        subject: Instrucciones de reinicio de contraseña
-        hello: "¡Hola %{email}!"
-        body: "Alguien ha solicitado un enlace para cambiar su contraseña. Se puede hacer eso a través del siguiente enlace."
+        subject: Restablece tu contraseña de Parties for All
+        hello: "Hola %{email},"
+        body: "Pediste restablecer la contraseña de tu cuenta de Parties for All. Usa este enlace para elegir una nueva:"
         cta: Cambiar mi contraseña
-        ignore: "Si usted no lo ha solicitado, por favor ignore este correo electrónico."
-        no_change: Su contraseña no será cambiada hasta que usted acceda al enlace y cree una nueva.
+        ignore: "Si no pediste un restablecimiento de contraseña de Parties for All, ignora este correo. Tu contraseña no cambiará hasta que abras el enlace y crees una nueva."
       unlock_instructions:
         subject: Instrucciones de desbloqueo
         hello: "¡Hola %{email}!"
@@ -104,26 +103,3 @@ es:
       not_saved:
         one: "1 error impidió que este %{resource} fuera guardado:"
         other: "%{count} errores impidieron que este %{resource} fuera guardado:"
-      send_instructions: 'Recibirá un correo electrónico con instrucciones sobre cómo desbloquear su cuenta en unos minutos.'
-      send_paranoid_instructions: 'Si su cuenta existe, usted recibirá un correo electrónico con instrucciones sobre cómo desbloquear su cuenta en unos minutos.'
-      unlocked: 'Su cuenta fue desbloqueada con éxito. Por favor inicie sesión para continuar.'
-      resend: Reenviar instrucciones para desbloquear
-    shared:
-      links:
-        confirmation: "¿No ha recibido las instrucciones de confirmación?"
-        unlock: "¿No ha recibido instrucciones para desbloquear?"
-        omniauth: "Iniciar sesión con %{provider}"
-    omniauth_callbacks:
-      success: 'Autorizado exitosamente desde la cuenta %{kind}.'
-      failure: 'No se le pudo autorizar en %{kind} debido a "%{reason}".'
-    mailer:
-      confirmation_instructions:
-        subject: 'Instrucciones de Confirmación'
-      reset_password_instructions:
-        subject: 'Restablece tu contraseña de Parties for All'
-        hello: 'Hola %{email},'
-        body: 'Pediste restablecer la contraseña de tu cuenta de Parties for All. Usa este enlace para elegir una nueva:'
-        cta: 'Cambiar mi contraseña'
-        ignore: 'Si no pediste un restablecimiento de contraseña, ignora este correo. Tu contraseña no cambiará hasta que abras el enlace y crees una nueva.'
-      unlock_instructions:
-        subject: 'Instrucciones de desbloqueo'
