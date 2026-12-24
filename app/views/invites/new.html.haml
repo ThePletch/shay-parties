@@ -1,4 +1,4 @@
-= vite_typescript_tag 'entrypoints/events/invites'
+= vite_typescript_tag 'entrypoints/events/invites', nonce: true
 - title t('invite.form.title', title: @event.title)
 
 %h1.title= t('invite.form.header', title: @event.title)
@@ -34,7 +34,7 @@
 
   - if Cloudflare::Turnstile.enabled?
     .mb-3
-      %script{src: "https://challenges.cloudflare.com/turnstile/v0/api.js", async: true, defer: true}
+      %script{src: "https://challenges.cloudflare.com/turnstile/v0/api.js", async: true, defer: true, nonce: content_security_policy_nonce}
       .cf-turnstile{"data-sitekey" => Cloudflare::Turnstile.site_key}
 
   .mb-4

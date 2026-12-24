@@ -10,7 +10,7 @@
       Parties For All
     = csrf_meta_tags
     = vite_stylesheet_tag 'application.scss', media: 'all'
-    = vite_typescript_tag 'application'
+    = vite_typescript_tag 'application', nonce: true
   %body
     = render 'partials/navbar'
     = render 'partials/unconfirmed_email_banner'
