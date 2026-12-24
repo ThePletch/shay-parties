@@ -82,6 +82,12 @@ data "aws_iam_policy_document" "ecs_task_execution_secrets" {
   }
 }
 
+locals {
+  # These ARNs are assembled from names so the deploy policy stays known when ECS recreates the task definition or updates the service.
+  ecs_service_arn                = "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:service/${local.ecs_cluster_name}/${local.ecs_service_name}"
+  ecs_task_definition_family_arn = "arn:${data.aws_partition.current.partition}:ecs:${data.aws_region.current.region}:${data.aws_caller_identity.current.account_id}:task-definition/${local.ecs_task_family}"
+}
+
 data "aws_iam_policy_document" "ecs_deploy" {
   statement {
     actions = [
@@ -106,24 +112,23 @@ data "aws_iam_policy_document" "ecs_deploy" {
   }
 
   statement {
-    actions = ["ecs:UpdateService"]
-    # i hate that aws_ecs_service exposes the ARN but not under 'arn'
-    resources = [aws_ecs_service.main.id]
+    actions   = ["ecs:UpdateService"]
+    resources = [local.ecs_service_arn]
   }
 
   statement {
     actions = ["ecs:RunTask"]
     # we need to wildcard this or we'd need to sync terraform to the
     # current revision during every single deploy
-    resources = ["${aws_ecs_task_definition.main.arn_without_revision}:*"]
+    resources = ["${local.ecs_task_definition_family_arn}:*"]
   }
 
   # required permission for running task definitions (avoids privilege escalation to ECS task's role permissions)
   statement {
     actions = ["iam:PassRole"]
     resources = [
-      aws_ecs_task_definition.main.task_role_arn,
-      aws_ecs_task_definition.main.execution_role_arn
+      aws_iam_role.task.arn,
+      aws_iam_role.task_execution.arn
     ]
   }
 

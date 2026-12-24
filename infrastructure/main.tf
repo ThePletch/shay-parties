@@ -46,6 +46,8 @@ provider "tls" {}
 
 data "aws_region" "current" {}
 
+data "aws_partition" "current" {}
+
 data "local_sensitive_file" "master_key" {
   # assumes you're running from the `infrastructure/` directory,
   # since we can't look up the project root
