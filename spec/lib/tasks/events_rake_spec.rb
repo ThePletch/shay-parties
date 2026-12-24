@@ -76,6 +76,27 @@ RSpec.describe "events rake tasks" do
       ).to_stdout
     end
 
+    it "continues after a failed transform and then reports the failure" do
+      failed_event = FactoryBot.create(:event)
+      attach_photo!(failed_event)
+      later_event = FactoryBot.create(:event)
+      attach_photo!(later_event)
+      failed_blob_id = failed_event.photo.blob.id
+
+      allow_any_instance_of(ActiveStorage::Blob).to receive(:preprocessed) do |blob, _transformations|
+        if blob.id == failed_blob_id
+          raise ActiveStorage::IntegrityError, "unsupported image type"
+        end
+      end
+
+      expect {
+        expect {
+          invoke_task("events:prewarm_header_images_and_wait")
+        }.to raise_error(SystemExit)
+      }.to output(/Queued 1 header image transform job\(s\).*Finished waiting/m).to_stdout
+        .and output(/Header image transform failed for event #{failed_event.id}: unsupported image type/).to_stderr
+    end
+
     it "aborts when the queue adapter is not async" do
       ActiveJob::Base.queue_adapter = :test
 

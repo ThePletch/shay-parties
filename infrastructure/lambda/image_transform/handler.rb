@@ -10,6 +10,10 @@ require "image_processing/mini_magick"
 module ImageTransform
   ALLOWED_OPERATIONS = %w[resize crop].freeze
   IGNORED_TRANSFORMATIONS = %w[format].freeze
+  IDENTIFY_HEADER_BYTES = 256
+  AVIF_BRANDS = %w[avif avis].freeze
+  HEIC_BRANDS = %w[heic heix hevc hevx heim heis hevm hevs].freeze
+  HEIF_BRANDS = %w[mif1 msf1].freeze
   IMAGEMAGICK_POLICY_DIR = File.expand_path("imagemagick", __dir__)
 
   module_function
@@ -64,7 +68,7 @@ module ImageTransform
   end
 
   def identify_content_type(path)
-    header = File.binread(path, 16)
+    header = File.binread(path, IDENTIFY_HEADER_BYTES)
     return if header.nil? || header.empty?
 
     if header.start_with?("\xFF\xD8\xFF".b)
@@ -75,7 +79,38 @@ module ImageTransform
       "image/gif"
     elsif header.bytesize >= 12 && header.start_with?("RIFF") && header.byteslice(8, 4) == "WEBP"
       "image/webp"
+    else
+      iso_bmff_content_type(header)
     end
+  end
+
+  def iso_bmff_content_type(header)
+    brands = iso_bmff_brands(header)
+    return if brands.empty?
+
+    if brands.intersect?(AVIF_BRANDS)
+      "image/avif"
+    elsif brands.intersect?(HEIC_BRANDS)
+      "image/heic"
+    elsif brands.intersect?(HEIF_BRANDS)
+      "image/heif"
+    end
+  end
+
+  def iso_bmff_brands(header)
+    return [] unless header.bytesize >= 16 && header.byteslice(4, 4) == "ftyp"
+
+    box_size = header.byteslice(0, 4).unpack1("N")
+    limit = header.bytesize
+    limit = box_size if box_size >= 16 && box_size < limit
+
+    brands = [header.byteslice(8, 4)]
+    offset = 16
+    while offset + 4 <= limit
+      brands << header.byteslice(offset, 4)
+      offset += 4
+    end
+    brands
   end
 
   def output_format(content_type)
