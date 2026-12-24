@@ -1,11 +1,12 @@
 es:
   home:
     index:
-      welcome: Bienvenidos a Parties for All!
+      welcome: "Bienvenidos a Parties for All!"
       purpose: Puede organizar eventos con sus amigos aquí.
       rsvp_prompt:
         full_text: "%{bolded_section}, abra el enlace que le envió el hospedador — así llega a la página del evento para RSVP."
         bolded_section: Si está aquí para RSVP a un evento de un amigo
+      invite_info: ""
       host_prompt:
         logged_in:
           full_text: "%{bolded_section}, haga clic en el botón de abajo para organizar un evento nuevo, o haga clic en \"Organizar un Evento\" debajo de \"Anfitrión\" en la barra de navegación."

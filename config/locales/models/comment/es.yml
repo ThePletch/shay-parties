@@ -13,8 +13,8 @@ es:
       unconfirmed: Confirma tu correo electrónico antes de publicar comentarios.
     view:
       deleted: "[eliminado]"
-      deleted_by: Eliminado por %{editor}
-      reply_designation: Respondiendo a %{parent_creator}
+      deleted_by: "Eliminado por %{editor}"
+      reply_designation: "Respondiendo a %{parent_creator}"
     actions:
       confirm_delete: ¿Está seguro que quiere eliminar este comentario?
       delete: Eliminar

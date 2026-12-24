@@ -19,7 +19,7 @@ es:
             rsvp_status:
               inclusion: No es un RSVP válido.
             attendance_id:
-              parent_event_is_different: Este RSVP es un +1, pero no está apuntado al mismo evento. Este es un problema técnico.
+              parent_event_is_different: "Este RSVP es un +1, pero no está apuntado al mismo evento. Este es un problema técnico."
               too_many_plus_ones: Ha intentado invitar más +1s de los que el evento permite.
             attendee_id:
               email_already_rsvped: Ya existe un RSVP de su dirección de email.
@@ -36,10 +36,10 @@ es:
       unauthenticated: Se necesita iniciar sesión o autenticarse como invitado para administrar su RSVP.
       unauthorized_removal: No se puede eliminar un RSVP a menos que sea su RSVP o su evento.
     status:
-      'Yes': "Sí"
-      'Maybe': Quizás
-      'No': "No"
-      'No RSVP': No RSVP
+      "Yes": Sí
+      "Maybe": Quizás
+      "No": "No"
+      "No RSVP": No RSVP
     is_guest_account: ""
     is_plus_one: (+1)
     is_host: (Anfitrión)
@@ -53,10 +53,10 @@ es:
       prompt_guest: RSVP como invitado
       can_change_later: Podrá cambiar su RSVP más tarde.
       sign_in_alt: ...o iniciar sesión.
+      buttons:
+        update: Actualizar
+        create: RSVP
       labels:
         name: "NOMBRE:"
         email: "EMAIL:"
         rsvp: "RSVP:"
-      buttons:
-        update: Actualizar
-        create: RSVP

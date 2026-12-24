@@ -17,9 +17,11 @@ en:
           attributes:
             end_time:
               ends_before_start: must be after start time.
-
+              blank: "can't be blank"
+            start_time:
+              blank: "can't be blank"
   event:
-    created: Event created. To invite people to your event, send them the link to this page along with your invitation.
+    created: "Event created. To invite people to your event, send them the link to this page along with your invitation."
     updated: Event was successfully updated.
     destroyed: Event was successfully deleted.
     add_to_gcal: 📅 Add to Google Calendar
@@ -51,9 +53,9 @@ en:
       plus_ones_unlimited: Unlimited
     rsvp_list:
       headers:
-        'yes': "Yes (%{count})"
+        "yes": "Yes (%{count})"
         maybe: "Maybe (%{count})"
-        'no': "No (%{count})"
+        "no": "No (%{count})"
       empty_category: Nobody yet.
       host_email_collection_header: Emails
     index:
@@ -68,20 +70,20 @@ en:
       labels:
         title: Title
         attendees: Attendees
-        going: "Going"
-        maybe: "Maybe"
+        going: Going
+        maybe: Maybe
       zero_state:
-        message: It looks like there aren't any events here.
+        message: "It looks like there aren't any events here."
         click_to_make: Try clicking the button below to organize a new event.
-        past_prompt: Did you want to look at %{past_link} instead?
+        past_prompt: "Did you want to look at %{past_link} instead?"
         past_events: past events
-        upcoming_prompt: Try looking at %{upcoming_link} instead.
+        upcoming_prompt: "Try looking at %{upcoming_link} instead."
         upcoming_events: upcoming events
       new_button:
         self: Organize new event
     show:
       time_separator: until
-      hosted_by_other: Hosted by %{name}
+      hosted_by_other: "Hosted by %{name}"
       hosted_by_you: Hosted by you
       manage: Manage
       edit: Edit event
@@ -96,7 +98,7 @@ en:
       you: You
       remove: Remove
       restore: Undo
-      with_attendee: with %{name}
+      with_attendee: "with %{name}"
       going_count:
         one: "%{count} going"
         other: "%{count} going"
@@ -104,11 +106,9 @@ en:
       rsvp:
         going: Going
         maybe: Maybe
-        cant: "Can’t"
+        cant: Can’t
         submit_going: RSVP going
         submit_maybe: RSVP maybe
-        submit_cant: "Can’t come"
+        submit_cant: Can’t come
       testing_badge: COVID test required
-      requires_testing:
-        You must show a photo of a negative rapid COVID test
-        from the past 24 hours to be allowed entry to this event.
+      requires_testing: You must show a photo of a negative rapid COVID test from the past 24 hours to be allowed entry to this event.

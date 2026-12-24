@@ -1,10 +1,10 @@
 es:
   poll_response:
     created: Respondió a la encuesta.
-    created_automaybe: Respondió a la encuesta. Marcó automáticamente su RSVP como 'Quizás'.
+    created_automaybe: "Respondió a la encuesta. Marcó automáticamente su RSVP como 'Quizás'."
     created_failed: No pudo responder a la encuesta.
     updated: Actualizó la respuesta.
-    updated_automaybe: Actualizó la respuesta. Marcó automáticamente su RSVP como 'Quizás'.
+    updated_automaybe: "Actualizó la respuesta. Marcó automáticamente su RSVP como 'Quizás'."
     updated_failed: No pudo actualizar la respuesta.
     destroyed: Respuesta limpiada.
     destroyed_failed: No pudo limpiar la respuesta.
@@ -14,4 +14,4 @@ es:
       update: Actualizar
       create: Responder
       destroy: Limpiar
-      confirm_destroy: "¿Limpiar su respuesta a esta encuesta?"
+      confirm_destroy: ¿Limpiar su respuesta a esta encuesta?

@@ -1,5 +1,5 @@
 es:
-  still_translating: ¡Lo siento! Esta página todavía se está traduciendo. Haga clic aquí para cambiar a inglés.
+  still_translating: "¡Lo siento! Esta página todavía se está traduciendo. Haga clic aquí para cambiar a inglés."
   submit: Enviar
   back: Volver
   cancel: Cancelar
@@ -8,11 +8,11 @@ es:
     update: Actualizar
     show: Ver
     delete: Eliminar
-    confirm: "¿Está seguro?"
+    confirm: ¿Está seguro?
   turnstile:
     failed: La verificación captcha falló. Inténtalo de nuevo.
   user:
-    unconfirmed_banner: Confirma tu correo electrónico para organizar eventos, enviar invitaciones y publicar comentarios.
+    unconfirmed_banner: "Confirma tu correo electrónico para organizar eventos, enviar invitaciones y publicar comentarios."
     resend_confirmation: Reenviar correo de confirmación
     rejection:
       unconfirmed: Confirma tu correo electrónico antes de organizar un evento.
@@ -20,23 +20,23 @@ es:
     actions:
       send: Enviar invitaciones
     sent:
-      one: Se envió %{count} invitación.
-      other: Se enviaron %{count} invitaciones.
+      one: "Se envió %{count} invitación."
+      other: "Se enviaron %{count} invitaciones."
     rejection:
       unconfirmed: Confirma tu correo electrónico antes de enviar invitaciones.
       restricted: El envío de invitaciones está restringido a la espera de revisión.
       not_owner: Solo el anfitrión puede enviar invitaciones.
       no_recipients: Añade al menos un correo de destinatario.
-      batch_too_large: Puedes enviar como máximo %{limit} invitaciones a la vez.
-      over_quota: Eso superaría el límite de %{limit} correos cada 24 horas.
+      batch_too_large: "Puedes enviar como máximo %{limit} invitaciones a la vez."
+      over_quota: "Eso superaría el límite de %{limit} correos cada 24 horas."
       invalid_emails: "Estas direcciones no son correos válidos: %{emails}"
     form:
       title: "Invitar — %{title}"
       header: "Invitar a %{title}"
       back: Volver al evento
-      quota: Puedes enviar hasta %{limit} correos cada 24 horas.
+      quota: "Puedes enviar hasta %{limit} correos cada 24 horas."
       message_label: Mensaje
-      message_help: Si añades una nota, el correo la presenta como una nota tuya. El encabezado de la invitación y el enlace del evento siempre se incluyen.
+      message_help: "Si añades una nota, el correo la presenta como una nota tuya. El encabezado de la invitación y el enlace del evento siempre se incluyen."
       recipients_label: Destinatarios
       name_placeholder: Nombre
       email_placeholder: Correo
@@ -87,7 +87,7 @@ es:
     log_out: Cerrar sesión
     log_in: Iniciar sesión
     byline:
-      message: Un %{repo_link} por %{personal_link}
+      message: "Un %{repo_link} por %{personal_link}"
       repo_link_msg: servicio libre
       personal_link_msg: Shay Pletcher
   admin:
@@ -152,7 +152,7 @@ es:
         confirmed_label: Confirmado
         confirmed_any: Cualquiera
         confirmed_yes: Sí
-        confirmed_no: No
+        confirmed_no: false
         result_count:
           one: "%{count} usuario"
           other: "%{count} usuarios"
@@ -163,12 +163,12 @@ es:
           confirmed: Confirmado
           joined: Se unió
           last_sign_in: Último acceso
-        never: "—"
+        never: —
         empty: Ningún usuario coincide con estos filtros.
         pagination_label: Paginación
         prev: Anterior
         next: Siguiente
-        page_status: Página %{page} de %{total}
+        page_status: "Página %{page} de %{total}"
       show:
         back: Volver a usuarios
         account_heading: Cuenta
@@ -177,10 +177,10 @@ es:
         actions_heading: Acciones
         ban_reason_label: Motivo (opcional)
         ban_reason_placeholder: ¿Por qué se prohíbe a este usuario?
-        superadmin_immutable: Los superadmins no se pueden degradar, suspender ni prohibir desde la interfaz.
-        cannot_moderate_self: No puedes suspender, prohibir, ascender ni degradar tu propia cuenta.
+        superadmin_immutable: "Los superadmins no se pueden degradar, suspender ni prohibir desde la interfaz."
+        cannot_moderate_self: "No puedes suspender, prohibir, ascender ni degradar tu propia cuenta."
         cannot_promote_unconfirmed: Este usuario debe verificar su correo antes de ser ascendido a admin.
-        invite_restricted: Restringido (%{reason}) desde %{at}
+        invite_restricted: "Restringido (%{reason}) desde %{at}"
         invite_allowed: Permitido
         hard_bounce_count: "%{count} / %{allowance}"
         fields:
