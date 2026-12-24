@@ -14,6 +14,7 @@ locals {
     PARTIES_BASE_DOMAIN      = var.root_domain
     SES_REGION               = "us-east-1"
     SES_CONFIGURATION_SET    = aws_sesv2_configuration_set.invites.configuration_set_name
+    SENTRY_DSN               = var.sentry_dsn
   }
 
   # Sensitive application environment variables stored in secured AWS SSM Parameters
