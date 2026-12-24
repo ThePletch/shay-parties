@@ -27,12 +27,11 @@ en:
         body: "You can confirm your account email through the link below:"
         cta: Confirm my account
       reset_password_instructions:
-        subject: Reset password instructions
-        hello: "Hello %{email}!"
-        body: Someone has requested a link to change your password. You can do this through the link below.
-        cta: Change my password
-        ignore: "If you didn't request this, please ignore this email."
-        no_change: "Your password won't change until you access the link above and create a new one."
+        subject: "Reset your Parties for All password"
+        hello: "Hello %{email},"
+        body: "You asked to reset the password for your Parties for All account. Use this link to choose a new password:"
+        cta: "Change my password"
+        ignore: "If you did not request a password reset, ignore this email. Your password will not change until you open the link and create a new one."
       unlock_instructions:
         subject: Unlock instructions
         hello: "Hello %{email}!"
