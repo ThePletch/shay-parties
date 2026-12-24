@@ -115,6 +115,79 @@ describe Attendance do
     expect(attendance.reload.plus_ones).to be_empty
   end
 
+  describe ".claim_guest_rsvp!" do
+    let(:event) { FactoryBot.create(:event) }
+    let(:user) { FactoryBot.create(:user, email: "maya@example.com") }
+
+    it "moves a guest RSVP with the user's email to the user, along with its comments and poll answers" do
+      guest = FactoryBot.create(:guest, email: "Maya@example.com")
+      attendance = FactoryBot.create(:guest_attendance, event: event, attendee: guest, rsvp_status: "Maybe")
+      plus_one = FactoryBot.create(:guest_attendance, event: event, parent_attendance: attendance)
+      comment = FactoryBot.create(:comment, event: event, creator: guest)
+      reply = FactoryBot.create(:comment, event: event, creator: event.owner, editor: guest)
+      poll = FactoryBot.create(:poll, event: event)
+      poll_response = FactoryBot.create(:poll_response, poll: poll, respondent: guest)
+
+      claimed = Attendance.claim_guest_rsvp!(event: event, user: user)
+
+      expect(claimed).to eq attendance
+      expect(attendance.reload.attendee).to eq user
+      expect(plus_one.reload.parent_attendance).to eq attendance
+      expect(comment.reload.creator).to eq user
+      expect(reply.reload.editor).to eq user
+      expect(poll_response.reload.respondent).to eq user
+      expect(Guest.find_by(id: guest.id)).to be_nil
+    end
+
+    it "graduates a plus-one with the user's email to an individual RSVP" do
+      host_attendance = FactoryBot.create(:attendance, event: event)
+      guest = FactoryBot.create(:guest, email: user.email)
+      plus_one = FactoryBot.create(:guest_attendance, event: event, parent_attendance: host_attendance, attendee: guest)
+
+      claimed = Attendance.claim_guest_rsvp!(event: event, user: user)
+
+      expect(claimed).to eq plus_one
+      expect(plus_one.reload.attendee).to eq user
+      expect(plus_one.parent_attendance).to be_nil
+      expect(host_attendance.reload.plus_ones).to be_empty
+    end
+
+    it "prefers the guest's own RSVP over a plus-one with the same email" do
+      host_attendance = FactoryBot.create(:attendance, event: event)
+      plus_one = FactoryBot.create(:guest_attendance, event: event, parent_attendance: host_attendance, attendee: FactoryBot.create(:guest, email: user.email))
+      own_rsvp = FactoryBot.create(:guest_attendance, event: event, attendee: FactoryBot.create(:guest, email: user.email))
+
+      expect(Attendance.claim_guest_rsvp!(event: event, user: user)).to eq own_rsvp
+      expect(plus_one.reload.parent_attendance).to eq host_attendance
+    end
+
+    it "keeps a guest who still has an RSVP for another event" do
+      guest = FactoryBot.create(:guest, email: user.email)
+      FactoryBot.create(:guest_attendance, event: event, attendee: guest)
+      other_attendance = FactoryBot.create(:guest_attendance, attendee: guest)
+
+      Attendance.claim_guest_rsvp!(event: event, user: user)
+
+      expect(other_attendance.reload.attendee).to eq guest
+    end
+
+    it "leaves guest RSVPs alone when the user's email is unconfirmed" do
+      unconfirmed_user = FactoryBot.create(:user, :unconfirmed, email: "sam@example.com")
+      attendance = FactoryBot.create(:guest_attendance, event: event, attendee: FactoryBot.create(:guest, email: "sam@example.com"))
+
+      expect(Attendance.claim_guest_rsvp!(event: event, user: unconfirmed_user)).to be_nil
+      expect(attendance.reload.attendee).to be_a Guest
+    end
+
+    it "does nothing when the user already has an RSVP for the event" do
+      FactoryBot.create(:attendance, event: event, attendee: user)
+      guest_attendance = FactoryBot.create(:guest_attendance, event: event, attendee: FactoryBot.create(:guest, email: user.email))
+
+      expect(Attendance.claim_guest_rsvp!(event: event, user: user)).to be_nil
+      expect(guest_attendance.reload.attendee).to be_a Guest
+    end
+  end
+
   it "deletes poll responses for its event when destroyed" do
     user = FactoryBot.create(:user)
     rsvp = FactoryBot.create(:attendance, attendee: user)

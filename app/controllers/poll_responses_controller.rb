@@ -77,7 +77,8 @@ class PollResponsesController < ApplicationController
     # we don't use a find_or_create_by so that this method returns nil if
     # an rsvp already exists
     unless rsvp = response.event.attendances.find_by(attendee: response.respondent)
-      response.event.attendances.create(attendee: response.respondent, rsvp_status: "Maybe")
+      claimed = Attendance.claim_guest_rsvp!(event: response.event, user: response.respondent) if response.respondent.is_a?(User)
+      claimed || response.event.attendances.create(attendee: response.respondent, rsvp_status: "Maybe")
     end
   end
 
