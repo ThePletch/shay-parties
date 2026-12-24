@@ -78,6 +78,49 @@ describe EventsController do
     it "errors if there is no such event" do
       expect { get :show, params: {id: 999999} }.to raise_error(ActiveRecord::RecordNotFound)
     end
+
+    it "recognizes a guest from that event's cookie" do
+      event = FactoryBot.create(:event)
+      attendance = FactoryBot.create(:guest_attendance, event: event, attendee: FactoryBot.create(:guest, name: "Ada Lovelace", email: "ada@example.com"))
+      remember_guest(attendance)
+
+      get :show, params: {id: event.to_param}
+
+      expect(assigns(:authenticated_user)).to eq attendance.attendee
+      expect(assigns(:attendance)).to eq attendance
+    end
+
+    it "does not let another event's guest cookie authenticate this event" do
+      event = FactoryBot.create(:event)
+      other_attendance = FactoryBot.create(:guest_attendance)
+      remember_guest(other_attendance)
+
+      get :show, params: {id: event.to_param}
+
+      expect(assigns(:authenticated_user)).to be_nil
+    end
+
+    it "opens the event without authenticating a guest GUID in the URL" do
+      event = FactoryBot.create(:event)
+      attendance = FactoryBot.create(:guest_attendance, event: event)
+
+      get :show, params: {id: event.to_param, guest_guid: attendance.attendee.guid}
+
+      expect(response).to have_http_status(:ok)
+      expect(assigns(:authenticated_user)).to be_nil
+    end
+
+    it "stops recognizing a cookie issued before the guest confirmed their email" do
+      event = FactoryBot.create(:event)
+      guest = FactoryBot.create(:guest)
+      attendance = FactoryBot.create(:guest_attendance, event: event, attendee: guest)
+      remember_guest(attendance)
+      guest.update!(email_confirmed_at: Time.current)
+
+      get :show, params: {id: event.to_param}
+
+      expect(assigns(:authenticated_user)).to be_nil
+    end
   end
 
   describe "GET edit" do

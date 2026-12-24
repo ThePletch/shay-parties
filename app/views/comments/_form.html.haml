@@ -24,7 +24,6 @@
 .m-2
   = form_with(model: object, url: path, remote: false) do |form|
     = form.hidden_field :parent_id
-    = hidden_field_tag :guest_guid, params[:guest_guid]
     - unless parent_comment.nil?
       .replying
         %em= t('comment.view.reply_designation', parent_creator: parent_comment.creator.name)

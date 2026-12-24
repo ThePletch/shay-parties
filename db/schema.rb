@@ -150,6 +150,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_24_105200) do
     t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "email_confirmed_at"
+    t.datetime "confirmation_sent_at"
   end
 
   create_table "invite_sends", force: :cascade do |t|

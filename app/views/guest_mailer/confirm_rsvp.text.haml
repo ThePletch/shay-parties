@@ -1,0 +1,12 @@
+= t(".greeting", name: @guest.name)
+
+= t(".intro", title: @event.title)
+- if @change&.dig("rsvp_status").present?
+  = t(".change", status: t("attendance.status.#{@change['rsvp_status']}"))
+- if @attendance.plus_one?
+  = t(".plus_one", name: @attendance.parent_attendance.attendee.name)
+
+= t(".cta")
+= @confirm_url
+
+= t(".expiry")

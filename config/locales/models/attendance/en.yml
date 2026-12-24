@@ -28,13 +28,16 @@ en:
   attendance:
     plus_one: "+1"
     created: RSVP successful.
-    created_with_link_html: "RSVP successful. Bookmark this link to change your RSVP later: %{link}"
+    created_as_guest: "You're RSVP'd as %{email}. Use this email to change your RSVP later."
+    confirmation_sent: "You've already RSVP'd. Check %{email} for a link to confirm this change."
     destroyed: RSVP removed.
     destroyed_failed: Failed to remove RSVP.
     updated: RSVP updated.
+    updated_as_guest: "RSVP updated. You're RSVP'd as %{email}."
     rejection:
       unauthenticated: You must be logged in or authenticate as a guest to manage your RSVP.
       unauthorized_removal: "You can't remove an RSVP unless it's your RSVP or your event."
+      account_rsvp: That email belongs to an account. Sign in to change its RSVP.
     status:
       "Yes": "Yes"
       "Maybe": Maybe

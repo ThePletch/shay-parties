@@ -27,7 +27,7 @@ describe AttendancesController do
         expect(guest).to be_a Guest
         expect(guest.name).to eq "Steve"
         expect(guest.email).to eq "steve@steve.steve"
-        expect(response).to redirect_to(event_path(@event, guest_guid: guest.guid))
+        expect(response).to redirect_to(event_path(@event))
       end
 
       it "registers a guest attendance with plus-ones" do
@@ -54,22 +54,63 @@ describe AttendancesController do
         expect(plus_ones[0].attendee.name).to eq "Steve Plus A"
         expect(plus_ones[0].parent_attendance.id).to eq guest_attendance.id
         expect(plus_ones[0].event.id).to eq @event.id
-        expect(response).to redirect_to(event_path(@event, guest_guid: guest.guid))
+        expect(response).to redirect_to(event_path(@event))
       end
 
-      it "overwrites a plus-one with the same email" do
+      it "emails a confirmation instead of taking over a plus-one with the same email" do
         existing_attendance = FactoryBot.create(:attendance, event: @event)
         plus_one = FactoryBot.create(:guest_attendance, parent_attendance: existing_attendance, event: @event)
+        ActionMailer::Base.deliveries.clear
+
+        expect {
+          post :create, params: {
+            event_id: @event.to_param,
+            attendance: {
+              rsvp_status: "Yes",
+              attendee_attributes: {name: "New Name", email: plus_one.attendee.email},
+            },
+          }
+        }.to change { ActionMailer::Base.deliveries.count }.by(1)
+
+        expect(@event.attendances.count).to eq 2
+        expect(plus_one.reload.parent_attendance).to eq existing_attendance
+        expect(plus_one.attendee.name).not_to eq "New Name"
+        expect(response).to redirect_to(event_path(@event))
+      end
+
+      it "emails a confirmation instead of changing an existing guest RSVP" do
+        guest = FactoryBot.create(:guest, email: "steve@steve.steve")
+        attendance = FactoryBot.create(:guest_attendance, event: @event, attendee: guest, rsvp_status: "Maybe")
+        ActionMailer::Base.deliveries.clear
+
+        expect {
+          post :create, params: {
+            event_id: @event.to_param,
+            attendance: {
+              rsvp_status: "Yes",
+              attendee_attributes: {name: "Steve", email: "Steve@steve.steve"},
+            },
+          }
+        }.to change { ActionMailer::Base.deliveries.count }.by(1)
+
+        expect(attendance.reload.rsvp_status).to eq "Maybe"
+        expect(response).to redirect_to(event_path(@event))
+      end
+
+      it "asks a guest to sign in when the email belongs to a user RSVP" do
+        user = FactoryBot.create(:user, email: "steve@steve.steve")
+        FactoryBot.create(:attendance, event: @event, attendee: user)
+
         post :create, params: {
           event_id: @event.to_param,
           attendance: {
             rsvp_status: "Yes",
-            attendee_attributes: {name: "New Name", email: plus_one.attendee.email},
+            attendee_attributes: {name: "Steve", email: "steve@steve.steve"},
           },
         }
-        expect(@event.attendances.count).to eq 2
-        expect(plus_one.reload.parent_attendance).to be_nil
-        expect(plus_one.attendee.name).to eq "New Name"
+
+        expect(response).to redirect_to(new_user_session_path)
+        expect(@event.attendances.count).to eq 1
       end
     end
 
@@ -166,22 +207,25 @@ describe AttendancesController do
         expect(response).to redirect_to(new_user_session_path)
       end
 
-      it "redirects to the login page when invalid guest guid" do
-        attendance = FactoryBot.create(:attendance, event: @event)
-        patch :update, params: {id: attendance.id, guest_guid: SecureRandom.uuid, attendance: {rsvp_status: 'No'}}
-        expect(response).to redirect_to(new_user_session_path)
+      it "does not update another guest's RSVP" do
+        attendance = FactoryBot.create(:guest_attendance, event: @event)
+        remember_guest(FactoryBot.create(:guest_attendance, event: @event))
+        expect {
+          patch :update, params: {id: attendance.id, attendance: {rsvp_status: 'No'}}
+        }.to raise_error(ActiveRecord::RecordNotFound)
+        expect(attendance.reload.rsvp_status).to eq 'Yes'
       end
 
-      context "with a valid guest guid" do
+      context "with a remembered guest" do
         before do
           @attendance = FactoryBot.create(:guest_attendance, event: @event, rsvp_status: 'Yes')
           @guest = @attendance.attendee
+          remember_guest(@attendance)
         end
 
         it "deletes the rsvp and guest if status is 'no rsvp'" do
           patch :update, params: {
             id: @attendance.id,
-            guest_guid: @guest.guid,
             attendance: {rsvp_status: 'No RSVP'}
           }
           expect(response).to redirect_to(event_path(@event))
@@ -192,11 +236,22 @@ describe AttendancesController do
         it "updates the rsvp status" do
           patch :update, params: {
             id: @attendance.id,
-            guest_guid: @guest.guid,
             attendance: {rsvp_status: 'Maybe'}
           }
-          expect(response).to redirect_to(event_path(@event, guest_guid: @guest.guid))
+          expect(response).to redirect_to(event_path(@event))
           expect(@attendance.reload.rsvp_status).to eq 'Maybe'
+        end
+
+        it "rejects changing to an email that already has an RSVP" do
+          FactoryBot.create(:guest_attendance, event: @event, attendee: FactoryBot.create(:guest, email: "taken@example.com"))
+          patch :update, params: {
+            id: @attendance.id,
+            attendance: {
+              rsvp_status: "Yes",
+              attendee_attributes: {id: @guest.id, name: @guest.name, email: "taken@example.com"},
+            },
+          }
+          expect(@guest.reload.email).not_to eq "taken@example.com"
         end
 
         it "does not alter other RSVPs for guests or users" do
@@ -204,10 +259,9 @@ describe AttendancesController do
           some_guest_attendance = FactoryBot.create(:guest_attendance, event: @event, rsvp_status: 'Yes')
           patch :update, params: {
             id: @attendance.id,
-            guest_guid: @guest.guid,
             attendance: {rsvp_status: 'Maybe'}
           }
-          expect(response).to redirect_to(event_path(@event, guest_guid: @guest.guid))
+          expect(response).to redirect_to(event_path(@event))
           expect(@attendance.reload.rsvp_status).to eq 'Maybe'
           expect(some_other_attendance.reload.rsvp_status).to eq 'Yes'
           expect(some_guest_attendance.reload.rsvp_status).to eq 'Yes'
@@ -290,32 +344,25 @@ describe AttendancesController do
         expect(response).to redirect_to(new_user_session_path)
       end
 
-      it "redirects to the login page when invalid guest guid" do
-        attendance = FactoryBot.create(:attendance, event: @event)
-        delete :destroy, params: {id: attendance.id, guest_guid: SecureRandom.uuid}
-        expect(response).to redirect_to(new_user_session_path)
-      end
-
-      context "with a valid guest guid" do
+      context "with a remembered guest" do
         before do
           @attendance = FactoryBot.create(:guest_attendance, event: @event, rsvp_status: 'Yes')
           @guest = @attendance.attendee
+          remember_guest(@attendance)
         end
 
         it "redirects to the event page if the guest does not own the rsvp" do
           some_other_attendance = FactoryBot.create(:guest_attendance, event: @event)
           delete :destroy, params: {
             id: some_other_attendance.id,
-            guest_guid: @guest.guid
           }
-          expect(response).to redirect_to(event_path(@event, guest_guid: @guest.guid))
+          expect(response).to redirect_to(event_path(@event))
           expect(Attendance.find_by(id: some_other_attendance.id)).to be_persisted
         end
 
         it "deletes the rsvp" do
           delete :destroy, params: {
             id: @attendance.id,
-            guest_guid: @guest.guid
           }
           expect(response).to redirect_to(event_path(@event))
           expect(Attendance.find_by(id: @attendance.id)).to be_nil

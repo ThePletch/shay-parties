@@ -215,6 +215,90 @@ RSpec.describe "event show", type: :system do
     expect(event.attendances.count).to eq 2
   end
 
+  it "lets a guest RSVP, come back on the same browser, and change the RSVP" do
+    event = FactoryBot.create(:event)
+    other_event = FactoryBot.create(:event)
+    visit event_path(event)
+
+    find("label.btn", text: "Going").click
+    fill_in "Name", with: "Maya Chen"
+    fill_in "Email", with: "maya@example.com"
+    click_button "RSVP going"
+
+    expect(page).to have_text("You're RSVP'd as maya@example.com")
+    expect(page).to have_text("Maya Chen · maya@example.com")
+    expect(page).to have_current_path(event_path(event))
+
+    visit event_path(event)
+    find("label.btn", text: "Maybe").click
+    expect(page).to have_text("RSVP updated.")
+    expect(Guest.find_by!(email: "maya@example.com").attendances.find_by!(event: event).rsvp_status).to eq "Maybe"
+
+    visit event_path(other_event)
+    expect(page).to have_no_css(".rsvp-identity-summary", text: "Maya Chen")
+  end
+
+  it "emails a confirmation link when a guest RSVPs again with the same email" do
+    event = FactoryBot.create(:event, title: "Rooftop potluck")
+    guest = FactoryBot.create(:guest, name: "Maya Chen", email: "maya@example.com")
+    attendance = FactoryBot.create(:guest_attendance, event: event, attendee: guest, rsvp_status: "Maybe")
+    visit event_path(event)
+
+    find("label.btn", text: "Going").click
+    fill_in "Name", with: "Maya Chen"
+    fill_in "Email", with: "maya@example.com"
+    click_button "RSVP going"
+
+    expect(page).to have_text("Check maya@example.com for a link")
+    expect(attendance.reload.rsvp_status).to eq "Maybe"
+
+    mail = ActionMailer::Base.deliveries.last
+    link = mail.body.encoded[/http[^"\s]+guest_confirmation[^"\s]*/]
+    visit URI.parse(link).request_uri
+    expect(page).to have_text("Confirm your RSVP")
+    expect(attendance.reload.rsvp_status).to eq "Maybe"
+
+    click_button "Confirm"
+    expect(page).to have_text("Email confirmed")
+    expect(attendance.reload.rsvp_status).to eq "Yes"
+    expect(page).to have_text("Maya Chen · maya@example.com")
+  end
+
+  it "lets a plus-one confirm their email and become an individual RSVP" do
+    event = FactoryBot.create(:event)
+    host_attendance = FactoryBot.create(:attendance, event: event, attendee: event.owner, rsvp_status: "Yes")
+    guest = FactoryBot.create(:guest, name: "Maya", email: "maya@example.com")
+    plus_one = FactoryBot.create(
+      :guest_attendance,
+      event: event,
+      parent_attendance: host_attendance,
+      attendee: guest,
+      rsvp_status: "Yes",
+    )
+    visit event_path(event)
+
+    find("label.btn", text: "Going").click
+    fill_in "Name", with: "Maya Chen"
+    fill_in "Email", with: "maya@example.com"
+    click_button "RSVP going"
+
+    expect(page).to have_text("Check maya@example.com for a link")
+    expect(plus_one.reload.parent_attendance).to eq host_attendance
+
+    link = ActionMailer::Base.deliveries.last.body.encoded[/http[^"\s]+guest_confirmation[^"\s]*/]
+    visit URI.parse(link).request_uri
+    expect(page).to have_text("listed as #{event.owner.name}'s +1")
+    click_button "Confirm"
+
+    expect(page).to have_text("Email confirmed")
+    expect(plus_one.reload.parent_attendance).to be_nil
+    expect(plus_one.attendee.name).to eq "Maya Chen"
+    expect(plus_one.rsvp_status).to eq "Yes"
+    expect(host_attendance.reload.plus_ones).to be_empty
+    expect(page).to have_text("Maya Chen · maya@example.com")
+    expect(page).to have_no_css(".attendee-plus-one")
+  end
+
   it "asks a guest for a name and email only after they choose a response" do
     event = FactoryBot.create(:event, title: "Rooftop potluck")
     visit event_path(event)

@@ -1,0 +1,9 @@
+- title t("guest.session.title")
+%h1.h3= t("guest.session.title")
+%p= t("guest.session.intro", title: @event.title)
+= form_with url: event_guest_session_path(@event), method: :post, class: "guest-session-form" do
+  .mb-3
+    = label_tag :email, t("activerecord.attributes.guest.email"), class: "form-label"
+    = email_field_tag :email, params[:email], class: "form-control", required: true
+  = render "shared/turnstile"
+  = submit_tag t("guest.session.submit"), class: "btn btn-primary"

@@ -27,19 +27,19 @@ describe CommentsController do
       expect(flash[:alert]).to eq(I18n.t("comment.rejection.unconfirmed"))
     end
 
-    it "allows a guest with guest_guid to comment without email confirmation" do
+    it "allows a remembered guest to comment without email confirmation" do
       guest = FactoryBot.create(:guest)
-      FactoryBot.create(:attendance, event: event, attendee: guest)
+      attendance = FactoryBot.create(:attendance, event: event, attendee: guest)
+      remember_guest(attendance)
 
       expect {
         post :create, params: {
           event_id: event.to_param,
-          guest_guid: guest.guid,
           comment: { body: "Guest hello" },
         }
       }.to change(Comment, :count).by(1)
 
-      expect(response).to redirect_to(event_path(event, guest_guid: guest.guid))
+      expect(response).to redirect_to(event_path(event))
     end
   end
 

@@ -8,13 +8,13 @@
 - form_data = { rsvp_choice: true }
 - form_data[:rsvp_autosubmit] = true if identity_known
 
+- if guest_attendee
+  = button_to t('guest.session.not_you'), event_guest_session_path(event), method: :delete, class: 'btn btn-link btn-sm link-secondary link-underline-opacity-0 link-underline-opacity-100-hover p-0', form: { class: 'mb-2' }
 = bootstrap_form_with(model: attendance, url: form_url, data: form_data, class: 'rsvp-form') do |form|
   - if attendance.errors.any?
     .alert.alert-danger= attendance.errors.full_messages.to_sentence
   - if signed_in_user
     = form.hidden_field :user_id, value: current_user.id
-  - else
-    = hidden_field_tag :guest_guid, params[:guest_guid]
   .rsvp-choices.justify-content-center
     - choice_labels.each do |value, label|
       - choice_id = "attendance_rsvp_status_#{value.downcase}"
@@ -36,10 +36,12 @@
       = form.fields_for(:attendee, form.object.attendee || Guest.new, builder: BootstrapForm::FormBuilder) do |attendee_form|
         = attendee_form.text_field :name, floating: true, required: false
         = attendee_form.email_field :email, floating: true, required: false
+      = render 'shared/turnstile'
       .d-flex.flex-wrap.align-items-center.gap-3
         %button.btn.btn-primary{type: 'submit', data: { rsvp_submit_label: true, label_yes: submit_labels['Yes'], label_maybe: submit_labels['Maybe'], label_no: submit_labels['No'] }}
           = submit_labels[attendance.rsvp_status] || submit_labels['Yes']
         = link_to t('event.show.sign_in'), new_user_session_path, class: 'small link-secondary link-underline-opacity-0 link-underline-opacity-100-hover'
+        = link_to t('guest.session.already_rsvped'), new_event_guest_session_path(event), class: 'small link-secondary link-underline-opacity-0 link-underline-opacity-100-hover'
   - saved_plus_ones = attendance.persisted? ? attendance.plus_ones.select(&:persisted?) : []
   - if saved_plus_ones.any? || (attendance.persisted? && event.allows_plus_ones?)
     .rsvp-plus-ones{data: {plus_ones_mode: saved_plus_ones.any? ? 'summary' : 'form'}}

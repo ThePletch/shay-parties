@@ -15,3 +15,29 @@ es:
   guest:
     rejection:
       bad_id: ID de invitado no reconocido.
+    session:
+      title: Administrar su RSVP
+      intro: "Escriba el email que usó para confirmar su asistencia a %{title}. Le enviaremos un enlace para confirmar que es usted."
+      submit: Enviarme un enlace
+      already_rsvped: ¿Ya confirmó su asistencia?
+      not_you: ¿No es usted?
+      link_sent: Si ese email tiene un RSVP para este evento, enviamos un enlace para administrarlo.
+    confirmation:
+      title: Confirme su RSVP
+      intro: "Confirme que %{email} es su email para administrar su RSVP de %{title}."
+      change: "Esto cambiará su RSVP a %{status}."
+      plus_one: "Actualmente aparece como +1 de %{name}. Al confirmar, este pasa a ser su propio RSVP."
+      confirm: Confirmar
+      confirmed: Email confirmado. Puede cambiar su RSVP en este dispositivo.
+      invalid: Ese enlace de confirmación no es válido o ya venció. Pida uno nuevo desde la página del evento.
+      failed: No se pudo actualizar su RSVP. Pida un enlace nuevo desde la página del evento.
+  guest_mailer:
+    confirm_rsvp:
+      subject: "Confirme su RSVP para %{title}"
+      greeting: "Hola %{name}:"
+      intro: "Use el enlace de abajo para confirmar su email y administrar su RSVP de %{title}."
+      change: "Después de confirmar, su RSVP será %{status}."
+      plus_one: "Actualmente aparece como +1 de %{name}. Al confirmar, este pasa a ser su propio RSVP."
+      cta: Confirmar RSVP
+      link_fallback: "Si el botón no funciona, use este enlace:"
+      expiry: Este enlace vence en 30 minutos y solo se puede usar una vez. Si usted no lo pidió, puede ignorar este correo.
