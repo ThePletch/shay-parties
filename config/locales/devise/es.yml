@@ -4,14 +4,14 @@ es:
       confirmed: Su cuenta fue confirmada exitosamente y ha iniciado sesión.
       send_instructions: Usted recibirá un correo electrónico con instrucciones sobre cómo confirmar su cuenta en unos minutos.
       send_paranoid_instructions: "Si su correo electrónico existe en nuestra base de datos, usted recibirá un correo con instrucciones sobre cómo confirmar su cuenta en unos minutos."
-      resend: ""
+      resend: Reenviar instrucciones de confirmación
     failure:
       already_authenticated: Ya ha iniciado sesión.
       inactive: Su cuenta aún no ha sido activada.
       invalid: Correo o contraseña inválidos.
       locked: Su cuenta está bloqueada.
-      last_attempt: ""
-      not_found_in_database: ""
+      last_attempt: Tiene un intento más antes de que su cuenta sea bloqueada.
+      not_found_in_database: "%{authentication_keys} o contraseña inválidos."
       timeout: "Su sesión ha expirado, por favor inicie sesión nuevamente para continuar."
       unauthenticated: Necesita iniciar sesión o registrarse para continuar.
       unconfirmed: Debe confirmar su cuenta para continuar.
@@ -20,61 +20,61 @@ es:
       invalid_token: Token de autenticación inválido.
     mailer:
       confirmation_instructions:
-        subject: Instrucciones de Confirmación
-        welcome: ""
-        body: ""
-        cta: ""
+        subject: Instrucciones de confirmación
+        welcome: "¡Bienvenido %{email}!"
+        body: 'Usted puede confirmar el correo electrónico de su cuenta a través de este enlace:'
+        cta: Confirmar mi cuenta
       reset_password_instructions:
         subject: Instrucciones de reinicio de contraseña
-        hello: ""
-        body: ""
-        cta: ""
-        ignore: ""
-        no_change: ""
+        hello: "¡Hola %{email}!"
+        body: "Alguien ha solicitado un enlace para cambiar su contraseña. Se puede hacer eso a través del siguiente enlace."
+        cta: Cambiar mi contraseña
+        ignore: "Si usted no lo ha solicitado, por favor ignore este correo electrónico."
+        no_change: Su contraseña no será cambiada hasta que usted acceda al enlace y cree una nueva.
       unlock_instructions:
         subject: Instrucciones de desbloqueo
-        hello: ""
-        body: ""
-        cta_prompt: ""
-        cta: ""
+        hello: "¡Hola %{email}!"
+        body: Su cuenta ha sido bloqueada debido a un número excesivo de intentos fallidos de iniciar sesión.
+        cta_prompt: 'Haga clic en el siguiente enlace para desbloquear su cuenta:'
+        cta: Desbloquear mi cuenta
       email_changed:
-        subject: ""
-        hello: ""
-        changing: ""
-        changed: ""
+        subject: Correo cambiado
+        hello: "¡Hola %{email}!"
+        changing: "Nos estamos contactando con usted para notificarle que su correo se está cambiando a %{email}."
+        changed: "Nos estamos contactando con usted para notificarle que su correo ha sido cambiado a %{email}."
       password_change:
-        subject: ""
-        hello: ""
-        body: ""
+        subject: Contraseña cambiada
+        hello: "¡Hola %{email}!"
+        body: Nos estamos contactando con usted para notificarle que su contraseña ha sido cambiada.
     omniauth_callbacks:
       failure: "No se le pudo autorizar en %{kind} debido a \"%{reason}\"."
       success: "Autorizado exitosamente desde la cuenta %{kind}."
     passwords:
-      no_token: ""
+      no_token: "No puede acceder a esta página si no es a través de un enlace para reiniciar su contraseña. Si ha llegado hasta aquí desde el correo para reiniciar su contraseña, por favor asegúrese de que la URL introducida está completa."
       send_instructions: Recibirá un correo electrónico con instrucciones sobre cómo reiniciar su contraseña en unos minutos.
       send_paranoid_instructions: "Si su correo electrónico existe en nuestra base de datos, usted recibirá un enlace para reiniciar su contraseña en unos minutos."
       updated: Su contraseña fue cambiada exitosamente y ha iniciado sesión.
       updated_not_active: Su contraseña se cambió exitosamente.
       new: ¿Olvidó su contraseña?
-      edit: ""
-      send_instructions_button: ""
-      new_password: ""
-      confirm_new_password: ""
-      change_password: ""
+      edit: Cambie su contraseña
+      send_instructions_button: Envíeme las instrucciones para reiniciar mi contraseña
+      new_password: Nueva contraseña
+      confirm_new_password: Confirme la nueva contraseña
+      change_password: Cambiar mi contraseña
     registrations:
       destroyed: "¡Hasta luego! Su cuenta fue cancelada con éxito, esperamos verle de nuevo pronto. Gracias."
       signed_up: "¡Bienvenido! Se ha registrado exitosamente."
-      signed_up_but_inactive: ""
-      signed_up_but_locked: ""
-      signed_up_but_unconfirmed: ""
-      update_needs_confirmation: ""
+      signed_up_but_inactive: "Su cuenta ha sido creada correctamente. Sin embargo, no hemos podido iniciar sesión porque su cuenta aún no está activada."
+      signed_up_but_locked: "Su cuenta ha sido creada correctamente. Sin embargo, no hemos podido iniciar sesión porque su cuenta está bloqueada."
+      signed_up_but_unconfirmed: Se ha enviado un mensaje con un enlace de confirmación a su correo electrónico. Abra el enlace para activar su cuenta.
+      update_needs_confirmation: "Ha actualizado su cuenta correctamente, pero es necesario confirmar su nuevo correo electrónico. Por favor, revise su correo y siga el enlace para finalizar la comprobación del nuevo correo electrónico."
       updated: Usted actualizó su cuenta exitosamente.
       new: Registrar
       edit: "Editar %{name}"
       minimum_password_length: "Mínimo de %{length} caracteres"
       leave_password_blank: dejar en blanco si no lo quiere cambiar
       new_to_login: ...o iniciar sesión
-      pending_reconfirmation: ""
+      pending_reconfirmation: 'Actualmente esperando la confirmación de: %{email}'
       inactive_signed_up: "Se ha registrado exitosamente; sin embargo, no hemos podido iniciar su sesión debido a que su cuenta está %{reason}."
       reasons:
         inactive: inactiva
@@ -83,21 +83,21 @@ es:
     sessions:
       signed_in: Ha iniciado sesión correctamente.
       signed_out: Ha cerrado sesión correctamente.
-      already_signed_out: ""
+      already_signed_out: Sesión cerrada.
     unlocks:
       send_instructions: Recibirá un correo electrónico con instrucciones sobre cómo desbloquear su cuenta en unos minutos.
       send_paranoid_instructions: "Si su cuenta existe, usted recibirá un correo electrónico con instrucciones sobre cómo desbloquear su cuenta en unos minutos."
       unlocked: Su cuenta fue desbloqueada con éxito. Por favor inicie sesión para continuar.
-      resend: ""
+      resend: Reenviar instrucciones para desbloquear
     shared:
       links:
-        confirmation: ""
-        unlock: ""
-        omniauth: ""
+        confirmation: "¿No ha recibido las instrucciones de confirmación?"
+        unlock: "¿No ha recibido instrucciones para desbloquear?"
+        omniauth: "Iniciar sesión con %{provider}"
   errors:
     messages:
       already_confirmed: "ya está confirmada, por favor intente iniciar sesión"
-      confirmation_period_expired: ""
+      confirmation_period_expired: "necesita confirmarse dentro de %{period}, por favor solicite una nueva"
       expired: "ha expirado, por favor pida uno nuevo"
       not_found: no encontrado
       not_locked: no está bloqueada
