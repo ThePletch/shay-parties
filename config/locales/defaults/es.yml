@@ -53,7 +53,7 @@ es:
       subject: "Te invitan a %{title} (organizado por %{host})"
       header: "Este es un correo automático de Parties for All con una invitación a %{title}."
       note: "El anfitrión, %{name}, incluyó esta nota:"
-      cta: RSVP
+      cta: Responder
       link_fallback: "Si el botón no funciona, usa este enlace:"
   invite_delivery_mailer:
     bounce_warning:

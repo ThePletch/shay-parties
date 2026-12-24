@@ -9,29 +9,38 @@
 - form_data[:rsvp_autosubmit] = true if identity_known
 
 - if guest_attendee
-  = button_to t('guest.session.not_you'), event_guest_session_path(event), method: :delete, class: 'btn btn-link btn-sm link-secondary link-underline-opacity-0 link-underline-opacity-100-hover p-0', form: { class: 'mb-2' }
+  - end_guest_session_form_id = 'end-guest-session-form'
+  - not_you_button = button_tag t('guest.session.not_you'), type: 'submit', name: nil, form: end_guest_session_form_id, class: 'btn btn-link btn-sm link-secondary p-0'
+  = form_with(url: event_guest_session_path(event), method: :delete, id: end_guest_session_form_id) {}
 = bootstrap_form_with(model: attendance, url: form_url, data: form_data, class: 'rsvp-form') do |form|
   - if attendance.errors.any?
     .alert.alert-danger= attendance.errors.full_messages.to_sentence
   - if signed_in_user
     = form.hidden_field :user_id, value: current_user.id
+  - if guest_attendee
+    .rsvp-identity-summary{data: { rsvp_identity_summary: true }}
+      %span
+        = attendee_avatar(attendance.attendee)
+        = t('guest.session.rsvped_as')
+        %strong.fw-semibold= attendance.attendee.name
+        = "· #{attendance.attendee.email}"
+      %button.btn.btn-link.btn-sm.link-secondary.p-0{type: 'button', data: { rsvp_edit_identity: true }}
+        = t('form.edit')
+      = not_you_button
+    .rsvp-identity.mb-3{data: { rsvp_identity: 'saved' }, hidden: true}
+      = form.fields_for(:attendee, attendance.attendee, builder: BootstrapForm::FormBuilder) do |attendee_form|
+        = attendee_form.hidden_field :id
+        = attendee_form.text_field :name, floating: true, required: false
+        = attendee_form.email_field :email, floating: true, required: false
+      .d-flex.flex-wrap.align-items-center.gap-3
+        = form.submit t('form.update'), class: 'btn btn-primary'
+        = not_you_button
   .rsvp-choices.justify-content-center
     - choice_labels.each do |value, label|
       - choice_id = "attendance_rsvp_status_#{value.downcase}"
       %input.btn-check{type: 'radio', name: 'attendance[rsvp_status]', id: choice_id, value: value, checked: attendance.rsvp_status == value, autocomplete: 'off'}
       %label.btn.btn-outline-secondary{for: choice_id}= label
-  - if guest_attendee
-    %p.rsvp-identity-summary.small.text-muted.mb-2{data: { rsvp_identity_summary: true }}
-      = "#{attendance.attendee.name} · #{attendance.attendee.email}"
-      %button.btn.btn-link.btn-sm.link-secondary.link-underline-opacity-0.link-underline-opacity-100-hover.p-0.align-baseline.ms-2{type: 'button', data: { rsvp_edit_identity: true }}
-        = t('form.edit')
-    .rsvp-identity{data: { rsvp_identity: 'saved' }, hidden: true}
-      = form.fields_for(:attendee, attendance.attendee, builder: BootstrapForm::FormBuilder) do |attendee_form|
-        = attendee_form.hidden_field :id
-        = attendee_form.text_field :name, floating: true, required: false
-        = attendee_form.email_field :email, floating: true, required: false
-      = form.submit t('form.update'), class: 'btn btn-primary'
-  - elsif !identity_known
+  - unless identity_known
     .rsvp-identity{data: { rsvp_identity: 'pending' }, hidden: !Attendance::RSVP_TYPES.include?(attendance.rsvp_status)}
       = form.fields_for(:attendee, form.object.attendee || Guest.new, builder: BootstrapForm::FormBuilder) do |attendee_form|
         = attendee_form.text_field :name, floating: true, required: false

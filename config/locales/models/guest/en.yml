@@ -19,8 +19,9 @@ en:
       title: Manage your RSVP
       intro: "Enter the email you used to RSVP to %{title}. We'll send a link to confirm it's you."
       submit: Email me a link
-      already_rsvped: Already RSVP'd?
+      already_rsvped: Already RSVPed?
       not_you: Not you?
+      rsvped_as: RSVPed as
       link_sent: If that email has an RSVP for this event, we sent a link to manage it.
     confirmation:
       title: Confirm your RSVP
