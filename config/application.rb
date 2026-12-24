@@ -29,5 +29,6 @@ module ShayParties
     config.autoload_paths << Rails.root.join('lib')
     config.active_storage.track_variants = true
     config.skip_email_confirmation = false
+    config.action_view.button_to_generates_button_tag = true
   end
 end
