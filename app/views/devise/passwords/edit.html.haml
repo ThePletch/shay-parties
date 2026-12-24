@@ -1,16 +1,11 @@
-= render 'partials/still_translating'
-%h2 Change your password
-= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f|
+= render "partials/still_translating"
+- title t("devise.passwords.edit")
+%h1.title= t("devise.passwords.edit")
+= bootstrap_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :put }) do |f|
   = render "devise/shared/error_messages", resource: resource
   = f.hidden_field :reset_password_token
-  .form-group
-    = f.label :password, "New password"
-    = f.password_field :password, autofocus: true, autocomplete: "off", class: 'form-control'
-    - if @minimum_password_length
-      %small.form-text
-        (#{@minimum_password_length} characters minimum)
-  .form-group
-    = f.label :password_confirmation, "Confirm new password"
-    = f.password_field :password_confirmation, autocomplete: "off", class: 'form-control'
+  = f.password_field :password, autofocus: true, autocomplete: "off", floating: true, label: t("devise.passwords.new_password"), help: (@minimum_password_length ? "(#{t('devise.registrations.minimum_password_length', length: @minimum_password_length)})" : "")
+  = f.password_field :password_confirmation, autocomplete: "off", floating: true, label: t("devise.passwords.confirm_new_password")
   .actions
-    = f.submit "Change my password", class: 'btn btn-primary'
+    = f.submit t("devise.passwords.change_password"), class: "btn btn-primary"
+= render "devise/shared/links"

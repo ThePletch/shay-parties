@@ -5,11 +5,11 @@ en:
     destroyed: Mailing list was successfully deleted.
     synced:
       one: Linked 1 address to an account.
-      other: Linked %{count} addresses to accounts.
+      other: "Linked %{count} addresses to accounts."
     added:
       one: Added 1 address.
-      other: Added %{count} addresses.
-    removed: Removed %{email}.
+      other: "Added %{count} addresses."
+    removed: "Removed %{email}."
     none_to_add: Add at least one email address.
     invalid_emails: "These addresses are not valid emails: %{emails}"
     address_count:
@@ -31,15 +31,15 @@ en:
       copy: Copy addresses
       copied:
         one: Copied 1 address
-        other: Copied %{count} addresses
+        other: "Copied %{count} addresses"
       copy_failed: Could not copy. The addresses are shown below so you can copy them.
       match: Match accounts
       add: Add addresses
       add_help: One address per line.
-      add_placeholder: guest@example.com
+      add_placeholder: "guest@example.com"
       add_submit: Add
       remove: Remove
-      confirm_remove: Remove %{email} from this list?
+      confirm_remove: "Remove %{email} from this list?"
       empty: This list has no addresses yet.
       no_matches: No addresses match.
       showing: "%{shown} of %{total} · %{filter} · %{event}"
@@ -63,8 +63,8 @@ en:
         one: "One error prohibited this mailing list from being saved:"
         other: "%{count} errors prohibited this mailing list from being saved:"
       title:
-        edit: Rename %{name}
+        edit: "Rename %{name}"
         new: New Mailing List
       header:
-        edit: Rename %{name}
+        edit: "Rename %{name}"
         new: New Mailing List

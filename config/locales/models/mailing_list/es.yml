@@ -5,11 +5,11 @@ es:
     destroyed: Lista de correo eliminada exitosamente.
     synced:
       one: Se vinculó 1 correo a una cuenta.
-      other: Se vincularon %{count} correos a cuentas.
+      other: "Se vincularon %{count} correos a cuentas."
     added:
       one: Se añadió 1 correo.
-      other: Se añadieron %{count} correos.
-    removed: Se eliminó %{email}.
+      other: "Se añadieron %{count} correos."
+    removed: "Se eliminó %{email}."
     none_to_add: Añade al menos una dirección de correo.
     invalid_emails: "Estas direcciones no son correos válidos: %{emails}"
     address_count:
@@ -31,12 +31,12 @@ es:
       copy: Copiar correos
       copied:
         one: Se copió 1 correo
-        other: Se copiaron %{count} correos
+        other: "Se copiaron %{count} correos"
       copy_failed: No se pudo copiar. Los correos aparecen abajo para que puedas copiarlos.
       match: Vincular cuentas
       add: Añadir correos
       add_help: Un correo por línea.
-      add_placeholder: invitado@ejemplo.com
+      add_placeholder: "invitado@ejemplo.com"
       add_submit: Añadir
       remove: Quitar
       confirm_remove: "¿Quitar %{email} de esta lista?"
@@ -56,15 +56,15 @@ es:
       rename: Cambiar nombre
       delete: Eliminar lista
     form:
-      confirm_delete: "¿Está seguro que quiere eliminar esta lista de correo?"
+      confirm_delete: ¿Está seguro que quiere eliminar esta lista de correo?
       save: Guardar
       create: Crear lista
       errors_msg:
         one: "Un error impidió que se guardara esta lista de correo:"
         other: "%{count} errores impidieron que se guardara esta lista de correo:"
       title:
-        edit: Cambiar nombre de %{name}
+        edit: "Cambiar nombre de %{name}"
         new: Lista de Correo Nueva
       header:
-        edit: Cambiar nombre de %{name}
+        edit: "Cambiar nombre de %{name}"
         new: Lista de Correo Nueva

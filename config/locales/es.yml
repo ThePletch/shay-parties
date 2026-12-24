@@ -1,13 +1,14 @@
 es:
   time:
-    am: am
-    pm: pm
     formats:
       day: "%-d %b %Y"
       clock: "%l:%M %P"
       full: "%-d %b %Y %l:%M %P"
+    am: am
+    pm: pm
   date:
     abbr_month_names:
+      -
       - Ene
       - Feb
       - Mar
@@ -22,6 +23,6 @@ es:
       - Dic
   helpers:
     submit:
-      create: 'Crear %{model}'
-      update: 'Actualizar %{model}'
-      submit: 'Enviar %{model}'
+      create: "Crear %{model}"
+      update: "Actualizar %{model}"
+      submit: "Enviar %{model}"

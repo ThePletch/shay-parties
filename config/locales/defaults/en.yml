@@ -1,5 +1,5 @@
 en:
-  still_translating: Sorry! This page is still being translated. Click here to switch to English.
+  still_translating: "Sorry! This page is still being translated. Click here to switch to English."
   submit: Submit
   back: Back
   cancel: Cancel
@@ -8,11 +8,11 @@ en:
     update: Update
     show: Show
     delete: Delete
-    confirm: "Are you sure?"
+    confirm: Are you sure?
   turnstile:
     failed: Captcha verification failed. Please try again.
   user:
-    unconfirmed_banner: Please confirm your email address to organize events, send invites, and post comments.
+    unconfirmed_banner: "Please confirm your email address to organize events, send invites, and post comments."
     resend_confirmation: Resend confirmation email
     rejection:
       unconfirmed: Please confirm your email address before organizing an event.
@@ -20,23 +20,23 @@ en:
     actions:
       send: Send invites
     sent:
-      one: Sent %{count} invite.
-      other: Sent %{count} invites.
+      one: "Sent %{count} invite."
+      other: "Sent %{count} invites."
     rejection:
       unconfirmed: Please confirm your email address before sending invites.
       restricted: Your invite sending is restricted pending review. Contact an admin if you think this is a mistake.
       not_owner: Only the event host can send invites.
       no_recipients: Add at least one recipient email.
-      batch_too_large: You can send at most %{limit} invites at once.
-      over_quota: That would exceed the limit of %{limit} emails per 24 hours.
+      batch_too_large: "You can send at most %{limit} invites at once."
+      over_quota: "That would exceed the limit of %{limit} emails per 24 hours."
       invalid_emails: "These addresses are not valid emails: %{emails}"
     form:
       title: "Invite guests — %{title}"
       header: "Invite guests to %{title}"
       back: Back to event
-      quota: You can send up to %{limit} emails per 24 hours.
+      quota: "You can send up to %{limit} emails per 24 hours."
       message_label: Message
-      message_help: If you add a note, the email introduces it as a note from you. The invite header and event link are always included.
+      message_help: "If you add a note, the email introduces it as a note from you. The invite header and event link are always included."
       recipients_label: Recipients
       name_placeholder: Name
       email_placeholder: Email
@@ -46,7 +46,7 @@ en:
     preview:
       heading: Preview
       subject: "Subject:"
-      placeholder: Enter a name and email to preview the first recipient's invite.
+      placeholder: "Enter a name and email to preview the first recipient's invite."
       need_recipient: Enter at least one email address to preview.
   event_invite_mailer:
     invite:
@@ -87,7 +87,7 @@ en:
     log_out: Log out
     log_in: Log in
     byline:
-      message: A %{repo_link} by %{personal_link}
+      message: "A %{repo_link} by %{personal_link}"
       repo_link_msg: free service
       personal_link_msg: Shay Pletcher
   admin:
@@ -115,7 +115,7 @@ en:
         unban: Unban this user and remove their email from the denylist?
         promote: Promote this user to admin?
         demote: Demote this admin to a regular user?
-        clear_invite_restriction: Clear this user's invite-send restriction and reset bounce strikes?
+        clear_invite_restriction: "Clear this user's invite-send restriction and reset bounce strikes?"
       flash:
         suspend: User suspended.
         unsuspend: User unsuspended.
@@ -151,8 +151,8 @@ en:
         role_all: All
         confirmed_label: Confirmed
         confirmed_any: Any
-        confirmed_yes: Yes
-        confirmed_no: No
+        confirmed_yes: true
+        confirmed_no: false
         result_count:
           one: "%{count} user"
           other: "%{count} users"
@@ -163,12 +163,12 @@ en:
           confirmed: Confirmed
           joined: Joined
           last_sign_in: Last sign-in
-        never: "—"
+        never: —
         empty: No users match these filters.
         pagination_label: Pagination
         prev: Previous
         next: Next
-        page_status: Page %{page} of %{total}
+        page_status: "Page %{page} of %{total}"
       show:
         back: Back to users
         account_heading: Account
@@ -177,10 +177,10 @@ en:
         actions_heading: Actions
         ban_reason_label: Reason (optional)
         ban_reason_placeholder: Why is this user being banned?
-        superadmin_immutable: Superadmins cannot be demoted, suspended, or banned in the UI.
-        cannot_moderate_self: You cannot suspend, ban, promote, or demote your own account.
+        superadmin_immutable: "Superadmins cannot be demoted, suspended, or banned in the UI."
+        cannot_moderate_self: "You cannot suspend, ban, promote, or demote your own account."
         cannot_promote_unconfirmed: This user must verify their email before they can be promoted to admin.
-        invite_restricted: Restricted (%{reason}) since %{at}
+        invite_restricted: "Restricted (%{reason}) since %{at}"
         invite_allowed: Allowed
         hard_bounce_count: "%{count} / %{allowance}"
         fields:
@@ -199,4 +199,3 @@ en:
           banned_at: Banned on
           banned_by: Banned by
           reason: Reason
-

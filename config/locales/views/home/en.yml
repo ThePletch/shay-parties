@@ -1,18 +1,18 @@
 en:
   home:
     index:
-      welcome: Welcome to Parties for All!
+      welcome: "Welcome to Parties for All!"
       purpose: You can organize events with your friends here.
       rsvp_prompt:
         full_text: "%{bolded_section}, open the link your host sent you — that's how you get to the event page to RSVP."
-        bolded_section: If you're here to RSVP to a friend's event
-      invite_info: Events aren't listed publicly. You need the invitation link from your host to find and RSVP to an event.
+        bolded_section: "If you're here to RSVP to a friend's event"
+      invite_info: "Events aren't listed publicly. You need the invitation link from your host to find and RSVP to an event."
       host_prompt:
         logged_in:
           full_text: "%{bolded_section}, click the button below to organize a new event, or click 'Organize an event' under 'Host' in the navigation bar."
-          bolded_section: If you're here to host your own event
+          bolded_section: "If you're here to host your own event"
         unauthenticated:
           full_text: "%{bolded_section}, you'll need to log in first. Click the button below to log in, or click 'Log in' in the navigation bar."
-          bolded_section: If you're here to host your own event
+          bolded_section: "If you're here to host your own event"
       new_event_button: Organize an event
       log_in_button: Log in
