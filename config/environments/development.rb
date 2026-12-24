@@ -1,5 +1,3 @@
-require "core_extensions/console_methods"
-
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
 
@@ -56,7 +54,9 @@ Rails.application.configure do
 
   config.skip_email_confirmation = true
 
-  module Rails::ConsoleMethods
-    include CoreExtensions::ConsoleMethods
+  config.to_prepare do
+    module Rails::ConsoleMethods
+      include CoreExtensions::ConsoleMethods
+    end
   end
 end

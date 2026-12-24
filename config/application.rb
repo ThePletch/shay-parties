@@ -26,6 +26,7 @@ module ShayParties
     config.active_record.default_timezone = :local
     config.log_level = :info
     config.force_https_in_direct_uploads_url = false
+    config.add_autoload_paths_to_load_path = false
     config.autoload_paths << Rails.root.join('lib')
     config.active_storage.track_variants = true
     config.skip_email_confirmation = false
