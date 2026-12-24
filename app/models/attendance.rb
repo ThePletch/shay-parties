@@ -8,8 +8,8 @@ class Attendance < ApplicationRecord
 
   belongs_to :event
   belongs_to :attendee, polymorphic: true
-  belongs_to :user, -> { where(attendances: { attendee_type: "User" }) }, foreign_key: :attendee_id
-  belongs_to :guest, -> { where(attendances: { attendee_type: "Guest" }) }, foreign_key: :attendee_id
+  belongs_to :user, -> { where(attendances: { attendee_type: "User" }) }, foreign_key: :attendee_id, optional: true
+  belongs_to :guest, -> { where(attendances: { attendee_type: "Guest" }) }, foreign_key: :attendee_id, optional: true
   accepts_nested_attributes_for :attendee, allow_destroy: true
 
   scope :going, -> { where(rsvp_status: "Yes") }
