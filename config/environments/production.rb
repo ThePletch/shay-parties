@@ -30,7 +30,7 @@ Rails.application.configure do
 
   config.assume_ssl = true
   config.force_ssl = true
-  config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/health" } } }
+  config.ssl_options = { hsts: { subdomains: true }, redirect: { exclude: ->(request) { request.path == "/health" } } }
 
   # Force direct upload URL to use HTTPS instead of HTTP by default.
   config.force_https_in_direct_uploads_url = true
