@@ -50,6 +50,9 @@ gem "humanize", "~> 3.1"
 gem "vite_rails", "~> 3.0"
 gem "rack-proxy", "~> 2.0"
 
+gem "sentry-ruby", "~> 7.3"
+gem "sentry-rails", "~> 7.3"
+
 group :development, :test do
   # Fallback only in dev, production offloads image processing to Lambda
   gem 'image_processing', '~> 1.2'

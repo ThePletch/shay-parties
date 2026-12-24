@@ -50,6 +50,12 @@ variable "turnstile" {
   description = "Cloudflare Turnstile site and secret keys for signup captcha"
 }
 
+variable "sentry_dsn" {
+  type        = string
+  default     = ""
+  description = "Sentry DSN for backend exception tracking. Leave empty to disable reporting."
+}
+
 variable "internal_port" {
   type        = number
   default     = 3030
