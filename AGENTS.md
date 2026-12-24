@@ -2,7 +2,7 @@ This is Parties for All, a web service for individuals to host parties with frie
 
 ## Agent notes
 
-Repo-specific investigation notes live in `.agent-notes/`. Read `.agent-notes/INDEX.md` before opening those notes. Notes that are not specific to this repo live in `/Users/shay/Code/agent-notes`.
+Repo-specific investigation notes live in `.agent-notes/`. Read `.agent-notes/INDEX.md` before opening those notes. Notes that are not specific to this repo live in `agent-notes`, alongside the main checkout of this repository.
 
 * All features are free. Do not account for potential future monetization.
 * Events are assumed to be private. Any public advertisement is at the discretion of the host to do manually.
