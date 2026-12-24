@@ -1,7 +1,6 @@
 class Poll < ApplicationRecord
-  include Ownable
-
   belongs_to :event
+  has_one :owner, through: :event
   has_many :options, -> { order(:id) }, class_name: "PollOption", dependent: :destroy, inverse_of: :poll
   has_many :responses, through: :options
 

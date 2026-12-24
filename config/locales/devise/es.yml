@@ -58,6 +58,10 @@ es:
       confirmation_instructions:
         subject: 'Instrucciones de Confirmación'
       reset_password_instructions:
-        subject: 'Instrucciones de reinicio de contraseña'
+        subject: 'Restablece tu contraseña de Parties for All'
+        hello: 'Hola %{email},'
+        body: 'Pediste restablecer la contraseña de tu cuenta de Parties for All. Usa este enlace para elegir una nueva:'
+        cta: 'Cambiar mi contraseña'
+        ignore: 'Si no pediste un restablecimiento de contraseña de Parties for All, ignora este correo. Tu contraseña no cambiará hasta que abras el enlace y crees una nueva.'
       unlock_instructions:
         subject: 'Instrucciones de desbloqueo'

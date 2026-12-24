@@ -28,6 +28,8 @@ module ShayParties
     config.force_https_in_direct_uploads_url = false
     config.autoload_paths << Rails.root.join('lib')
     config.active_storage.track_variants = true
+    config.active_record.belongs_to_required_by_default = true
+    config.active_record.belongs_to_required_validates_foreign_key = false
     config.skip_email_confirmation = false
   end
 end
