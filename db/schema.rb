@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_12_24_010000) do
+ActiveRecord::Schema[7.2].define(version: 2026_12_24_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -150,6 +150,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_12_24_010000) do
     t.string "email"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "email_confirmed_at"
+    t.datetime "confirmation_sent_at"
   end
 
   create_table "invite_sends", force: :cascade do |t|

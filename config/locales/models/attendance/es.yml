@@ -28,13 +28,16 @@ es:
   attendance:
     plus_one: "+1"
     created: RSVP exitoso.
-    created_with_link_html: "RSVP exitoso. Guarde este enlace para cambiar su RSVP más tarde: %{link}"
+    created_as_guest: "Su RSVP quedó registrado con %{email}. Use este email para cambiar su RSVP más tarde."
+    confirmation_sent: "Ya tiene un RSVP. Revise %{email} para encontrar un enlace que confirme este cambio."
     destroyed: RSVP eliminado.
     destroyed_failed: No pudo eliminar el RSVP.
     updated: RSVP actualizado.
+    updated_as_guest: "RSVP actualizado. Su RSVP está registrado con %{email}."
     rejection:
       unauthenticated: Se necesita iniciar sesión o autenticarse como invitado para administrar su RSVP.
       unauthorized_removal: No se puede eliminar un RSVP a menos que sea su RSVP o su evento.
+      account_rsvp: Ese email pertenece a una cuenta. Inicie sesión para cambiar su RSVP.
     status:
       'Yes': "Sí"
       'Maybe': Quizás

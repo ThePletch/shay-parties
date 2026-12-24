@@ -21,7 +21,7 @@
     - if comment.deleted?
       - if comment.deletable_by?(@authenticated_user)
         .comment-actions
-          = button_to t("comment.actions.undelete"), undelete_comment_path(comment, guest_guid: params[:guest_guid]), method: :put, class: "undelete-button btn btn-sm btn-danger", form: { class: "d-inline" }, remote: false
+          = button_to t("comment.actions.undelete"), undelete_comment_path(comment), method: :put, class: "undelete-button btn btn-sm btn-danger", form: { class: "d-inline" }, remote: false
     - else
       .comment-body.body{id: "comment-#{comment.id}-body"}
         = Markdown.html(comment.body)
@@ -37,7 +37,7 @@
           - if comment.editable_by?(@authenticated_user)
             %a.edit-button.btn.btn-sm.btn-link.link-secondary.link-underline-opacity-0.link-underline-opacity-100-hover.p-0{id: "comment-#{comment.id}-edit-button", data: {id: comment.id}}= t('comment.actions.edit')
           - if comment.deletable_by?(@authenticated_user)
-            = button_to t("comment.actions.delete"), comment_path(comment, guest_guid: params[:guest_guid]), method: :delete, class: "btn btn-sm btn-link link-danger link-underline-opacity-0 link-underline-opacity-100-hover p-0 delete-button", form: confirm_form(t("comment.actions.confirm_delete")), remote: false
+            = button_to t("comment.actions.delete"), comment_path(comment), method: :delete, class: "btn btn-sm btn-link link-danger link-underline-opacity-0 link-underline-opacity-100-hover p-0 delete-button", form: confirm_form(t("comment.actions.confirm_delete")), remote: false
     .clearfix
     .section.bottom
     .children

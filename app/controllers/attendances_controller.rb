@@ -7,37 +7,10 @@ class AttendancesController < ApplicationController
 
   # POST /attendances
   def create
-    attendee = @authenticated_user || Guest.new(attendance_params[:attendee_attributes])
-
-    # RSVPing can overwrite an existing plus-one, but not someone else's direct RSVP.
-    # chicanery is required to filter on a polymorphic association
-    existing_plus_one_attendance = @event.attendances
-                                         .includes(:guest)
-                                         .where(
-                                            guest: {email: Guest.normalize_value_for(:email, attendee.email)}
-                                          )
-                                         .where.not(attendance_id: nil)
-                                         .take
-    claimed_attendance = Attendance.claim_guest_rsvp!(event: @event, user: current_user) if user_signed_in?
-    @attendance = claimed_attendance || existing_plus_one_attendance || @event.attendances.build(
-      attendee: attendee,
-      rsvp_status: attendance_params[:rsvp_status],
-    )
-
-    # in case this is an existing attendance, erase its plus-one status and update its name.
-    @attendance.parent_attendance = nil
-    @attendance.attendee.name = attendee.name if @attendance.attendee.guest?
-
-    if upsert(@attendance, @event)
-      if @attendance.attendee.guest?
-        notice = t 'attendance.created_with_link_html', link: event_url(@event, guest_guid: @attendance.attendee.guid)
-      else
-        notice = t 'attendance.created'
-      end
-
-      redirect_to event_path(@event, guest_guid: @attendance.attendee.try(:guid)), notice: notice
+    if user_signed_in?
+      create_user_attendance
     else
-      render 'events/show', alert: t('activerecord.errors.models.attendance.rejection') + ": " + @attendance.errors.full_messages.join(". "), status: :unprocessable_entity
+      create_guest_attendance
     end
   end
 
@@ -45,7 +18,7 @@ class AttendancesController < ApplicationController
     if @attendance.destroy
       redirect_to event_path(@attendance.event), {notice: t('attendance.destroyed')}
     else
-      redirect_to event_path(@attendance.event, guest_guid: params[:guest_guid]), {alert: t('destroyed_failed')}
+      redirect_to event_path(@attendance.event), {alert: t('destroyed_failed')}
     end
   end
 
@@ -54,21 +27,140 @@ class AttendancesController < ApplicationController
     if attendance_params[:rsvp_status] == "No RSVP"
       result = @attendance.destroy
     else
-      result = upsert(@attendance, @event)
+      result = update_attendance
     end
 
     if result
       if @attendance.persisted?
-        redirect_to event_path(@event, guest_guid: @attendance.attendee.try(:guid)), notice: t('attendance.updated')
+        GuestRsvpCookie.new(cookies).write(@event, @attendance) if @attendance.attendee.guest?
+        redirect_to event_path(@event), notice: update_notice
       else
+        GuestRsvpCookie.new(cookies).delete(@event) if @authenticated_user.guest?
         redirect_to event_path(@event), notice: t('attendance.destroyed')
       end
     else
-      redirect_to event_path(@event, guest_guid: params[:guest_guid]), status: :unprocessable_entity
+      redirect_to event_path(@event), alert: @attendance.errors.full_messages.to_sentence.presence, status: :unprocessable_entity
     end
   end
 
   private
+
+  def create_user_attendance
+    claimed_attendance = Attendance.claim_guest_rsvp!(event: @event, user: current_user)
+    @attendance = claimed_attendance || @event.attendances.build(
+      attendee: current_user,
+      rsvp_status: attendance_params[:rsvp_status],
+    )
+
+    if upsert(@attendance, @event)
+      redirect_to event_path(@event), notice: t('attendance.created')
+    else
+      render_rsvp_failure
+    end
+  end
+
+  def create_guest_attendance
+    guest = Guest.new(attendance_params[:attendee_attributes])
+    email = guest.email.to_s
+    created = false
+
+    @event.with_lock do
+      if email.present? && GuestAttendanceLookup.user_rsvp(event: @event, email: email)
+        store_location_for(:user, event_path(@event))
+        redirect_to new_user_session_path, alert: t('attendance.rejection.account_rsvp')
+        return
+      end
+
+      existing = email.present? && GuestAttendanceLookup.individual_rsvp(event: @event, email: email)
+      plus_ones = email.present? && existing.nil? ? GuestAttendanceLookup.plus_ones(event: @event, email: email) : []
+
+      if existing || plus_ones.any?
+        return unless verify_guest_turnstile!
+
+        request_guest_confirmation(existing || plus_ones.first, guest)
+        return
+      end
+
+      return unless verify_guest_turnstile!
+
+      @attendance = @event.attendances.build(
+        attendee: guest,
+        rsvp_status: attendance_params[:rsvp_status],
+      )
+      created = upsert(@attendance, @event)
+    end
+
+    if created
+      GuestRsvpCookie.new(cookies).write(@event, @attendance)
+      redirect_to event_path(@event), notice: t('attendance.created_as_guest', email: guest.email)
+    else
+      render_rsvp_failure
+    end
+  end
+
+  def request_guest_confirmation(attendance, submitted_guest)
+    change = {
+      "rsvp_status" => attendance_params[:rsvp_status],
+      "name" => submitted_guest.name,
+    }
+    send_guest_confirmation(attendance, change: change)
+    redirect_to event_path(@event), notice: t('attendance.confirmation_sent', email: attendance.attendee.email)
+  end
+
+  def send_guest_confirmation(attendance, change:)
+    guest = attendance.attendee
+    return if guest.confirmation_recently_sent?
+
+    guest.update!(confirmation_sent_at: Time.current)
+    GuestMailer.confirm_rsvp(guest: guest, attendance: attendance, change: change).deliver_now
+  end
+
+  def update_attendance
+    if @attendance.attendee.guest?
+      new_email = attendance_params.dig(:attendee_attributes, :email)
+      if new_email.present?
+        normalized = Guest.normalize_value_for(:email, new_email)
+        if normalized != @attendance.attendee.email
+          if email_taken_on_event?(normalized)
+            @attendance.errors.add(:base, :email_already_rsvped)
+            return false
+          end
+          @attendance.attendee.email_confirmed_at = nil
+          @attendance.attendee.confirmation_sent_at = nil
+        end
+      end
+    end
+
+    upsert(@attendance, @event)
+  end
+
+  def email_taken_on_event?(email)
+    GuestAttendanceLookup.individual_rsvp(event: @event, email: email).present? ||
+      GuestAttendanceLookup.user_rsvp(event: @event, email: email).present? ||
+      GuestAttendanceLookup.plus_ones(event: @event, email: email).any? { |plus_one| plus_one.id != @attendance.id }
+  end
+
+  def update_notice
+    if @attendance.attendee.guest?
+      t('attendance.updated_as_guest', email: @attendance.attendee.email)
+    else
+      t('attendance.updated')
+    end
+  end
+
+  def render_rsvp_failure
+    render 'events/show', alert: t('activerecord.errors.models.attendance.rejection') + ": " + @attendance.errors.full_messages.join(". "), status: :unprocessable_entity
+  end
+
+  def verify_guest_turnstile!
+    return true if Cloudflare::Turnstile.verify(params["cf-turnstile-response"], remote_ip: request.remote_ip)
+
+    @attendance = @event.attendances.build(attendee: Guest.new(attendance_params[:attendee_attributes]), rsvp_status: attendance_params[:rsvp_status])
+    @attendance.errors.add(:base, t("turnstile.failed"))
+    flash.now[:alert] = t("turnstile.failed")
+    render "events/show", status: :unprocessable_content
+    false
+  end
 
   def upsert(attendance, event)
     attendance.update(attendance_params_for_upsert(attendance_params, event))
@@ -116,7 +208,7 @@ class AttendancesController < ApplicationController
     ]
 
     if permissible_states.lazy.none?{|state| state.call }
-      redirect_to event_path(@attendance.event, guest_guid: params[:guest_guid]), alert: t('attendance.rejection.unauthorized_removal')
+      redirect_to event_path(@attendance.event), alert: t('attendance.rejection.unauthorized_removal')
     end
   end
 

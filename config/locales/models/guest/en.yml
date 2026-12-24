@@ -15,3 +15,29 @@ en:
   guest:
     rejection:
       bad_id: Unrecognized guest ID.
+    session:
+      title: Manage your RSVP
+      intro: "Enter the email you used to RSVP to %{title}. We'll send a link to confirm it's you."
+      submit: Email me a link
+      already_rsvped: Already RSVP'd?
+      not_you: Not you?
+      link_sent: If that email has an RSVP for this event, we sent a link to manage it.
+    confirmation:
+      title: Confirm your RSVP
+      intro: "Confirm that %{email} is your email to manage your RSVP for %{title}."
+      change: "This will change your RSVP to %{status}."
+      plus_one: "You're currently listed as %{name}'s +1. Confirming makes this your own RSVP."
+      confirm: Confirm
+      confirmed: Email confirmed. You can change your RSVP on this device.
+      invalid: That confirmation link is invalid or has expired. Request a new one from the event page.
+      failed: Couldn't update your RSVP. Request a new link from the event page.
+  guest_mailer:
+    confirm_rsvp:
+      subject: "Confirm your RSVP for %{title}"
+      greeting: "Hi %{name},"
+      intro: "Use the link below to confirm your email and manage your RSVP for %{title}."
+      change: "After you confirm, your RSVP will be %{status}."
+      plus_one: "You're currently listed as %{name}'s +1. Confirming makes this your own RSVP."
+      cta: Confirm RSVP
+      link_fallback: "If the button doesn't work, use this link:"
+      expiry: This link expires in 30 minutes and can be used once. If you didn't request it, you can ignore this email.
