@@ -3,7 +3,7 @@
 # for docker command aliases
 #
 # Sidecar restarts under `docker compose watch` (Compose 2.32+ for restart):
-# - bundle/npm installers: Gemfile*, package*.json
+# - bundle/bun installers: Gemfile*, package.json, bun.lock
 # - db migraters: db/migrate/*.rb
 ###############################################################
 volumes:
@@ -51,7 +51,7 @@ x-default-service: &servicedefaults
   volumes:
   - &ssh-pass /run/host-services/:/ssh-agent # pass through ssh agent
   - &cache-app-dir ./:/usr/src/app:cached
-  - &ssh-keys ~/.ssh/:/root/.ssh:cached # link ssh keys into container so that npm install works with private github repos
+  - &ssh-keys ~/.ssh/:/root/.ssh:cached # link ssh keys into container so that bun install works with private github repos
   restart: on-failure
 
 x-shell-depends: &shelldeps
@@ -84,7 +84,7 @@ services:
         condition: service_healthy
       bundle-installer:
         condition: service_completed_successfully
-      npm-installer:
+      bun-installer:
         condition: service_completed_successfully
       db-migrater:
         condition: service_completed_successfully
@@ -111,7 +111,7 @@ services:
     depends_on:
       bundle-installer:
         condition: service_completed_successfully
-      npm-installer:
+      bun-installer:
         condition: service_completed_successfully
   api-dev-shell: &shell
     <<: *servicedefaults
@@ -137,7 +137,7 @@ services:
         condition: service_healthy
       bundle-installer:
         condition: service_completed_successfully
-      npm-installer:
+      bun-installer:
         condition: service_completed_successfully
       db-migrater:
         condition: service_completed_successfully
@@ -159,7 +159,7 @@ services:
         condition: service_healthy
       bundle-installer:
         condition: service_completed_successfully
-      npm-installer:
+      bun-installer:
         condition: service_completed_successfully
       db-migrater-test:
         condition: service_completed_successfully
@@ -182,12 +182,12 @@ services:
         include:
         - Gemfile
         - Gemfile.lock
-  npm-installer:
+  bun-installer:
     <<: *servicedefaults
     build:
       <<: *builddefaults
       dockerfile: Dockerfile
-      target: npm-installer
+      target: bun-installer
     volumes:
     - *ssh-pass
     - *cache-app-dir
@@ -200,7 +200,7 @@ services:
         action: restart
         include:
         - package.json
-        - package-lock.json
+        - bun.lock
   db-migrater:
     <<: *servicedefaults
     build:

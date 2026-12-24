@@ -1,10 +1,15 @@
 # syntax=docker/dockerfile:1
 # BuildKit cache mounts speed up CI/production rebuilds; enable with DOCKER_BUILDKIT=1 (default in Buildx).
-ARG RUBY_NODE_IMAGE=timbru31/ruby-node:3.4-slim-24@sha256:157ba51811874c2c625a4d84c4d4788caa6d0c545f97cfeacafdcab6803663a7
+ARG RUBY_NODE_IMAGE=timbru31/ruby-node:3.4-slim-26@sha256:7bbe240e06487161faeeb3551654a3759d69319fe5c9875428baeb4cf19ce102
+ARG BUN_IMAGE=oven/bun:1.5.0@sha256:01967713f1169462f5d7a800801b3371a1061262bb44b9425a9049cee5d8eed8
+
+FROM ${BUN_IMAGE} AS bun
 
 FROM ${RUBY_NODE_IMAGE} AS baseline
 
 WORKDIR /usr/src/app
+
+COPY --from=bun /usr/local/bin/bun /usr/local/bin/bun
 
 # delete old nodesource, which doesn't get updated upon key refresh and still tries to use SHA1
 RUN rm -f /etc/apt/sources.list.d/nodesource.list \
@@ -37,9 +42,9 @@ COPY Gemfile Gemfile.lock ./
 RUN --mount=type=cache,id=bundler-${TARGETARCH},target=/usr/src/app/vendor/cache \
     bundle config set --local cache_path vendor/cache && \
     bundle install
-COPY package.json package-lock.json ./
-RUN --mount=type=cache,id=npm-${TARGETARCH},target=/root/.npm \
-    npm ci
+COPY package.json bun.lock ./
+RUN --mount=type=cache,id=bun-${TARGETARCH},target=/root/.bun/install/cache \
+    bun install --frozen-lockfile
 ARG PORT
 ENV PORT=${PORT}
 COPY . .
@@ -91,9 +96,9 @@ CMD bundle exec rails server -b :: -p $PORT
 FROM server AS bundle-installer
 CMD ["bundle", "install"]
 
-# Sidecar container that installs npm packages (local dev; compose mounts node_modules volume)
-FROM server AS npm-installer
-CMD ["npm", "install"]
+# Sidecar container that installs bun packages (local dev; compose mounts node_modules volume)
+FROM server AS bun-installer
+CMD ["bun", "install"]
 
 # Sidecar container that runs pending migrations
 FROM server AS db-migrater
