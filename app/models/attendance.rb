@@ -34,6 +34,7 @@ class Attendance < ApplicationRecord
 
     guest = claimed.attendee
     transaction do
+      guest.lock!
       claimed.update!(attendee: user, parent_attendance: nil)
       event.comments.where(creator: guest).update_all(creator_type: "User", creator_id: user.id)
       event.comments.where(editor: guest).update_all(editor_type: "User", editor_id: user.id)

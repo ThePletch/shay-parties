@@ -1,0 +1,9 @@
+- title t("guest.confirmation.title")
+- guest, attendance, change = @confirmation
+%h1.h3= t("guest.confirmation.title")
+%p= t("guest.confirmation.intro", title: @event.title, email: guest.email)
+- if change&.dig("rsvp_status").present?
+  %p= t("guest.confirmation.change", status: t("attendance.status.#{change['rsvp_status']}"))
+- if attendance.plus_one?
+  %p= t("guest.confirmation.plus_one", name: attendance.parent_attendance.attendee.name)
+= button_to t("guest.confirmation.confirm"), event_guest_confirmation_path(@event, token: params[:token]), method: :patch, class: "btn btn-primary"

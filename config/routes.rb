@@ -29,6 +29,8 @@ Rails.application.routes.draw do
       end
 
       resources :attendances, only: [:create, :update, :destroy]
+      resource :guest_session, only: [:new, :create, :destroy]
+      resource :guest_confirmation, only: [:show, :update]
       resources :invites, only: [:new, :create] do
         collection do
           post :preview

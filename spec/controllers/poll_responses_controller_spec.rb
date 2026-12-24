@@ -14,18 +14,15 @@ describe PollResponsesController do
         expect(response).to redirect_to new_user_session_path
       end
 
-      it "redirects to the login page when invalid guest guid" do
-        post :create, params: {poll_id: @poll.id, guest_guid: SecureRandom.uuid, poll_response: {poll_option_id: @poll_option.id}}
-        expect(response).to redirect_to new_user_session_path
-      end
-
-      context "with a valid guest guid" do
+      context "with a remembered guest" do
         before do
           @guest = FactoryBot.create(:guest)
+          remember_guest(FactoryBot.create(:guest_attendance, event: @poll.event, attendee: @guest))
         end
 
         it "creates a poll response" do
-          post :create, params: {poll_id: @poll.id, guest_guid: @guest.guid, poll_response: {poll_option_id: @poll_option.id}}
+          post :create, params: {poll_id: @poll.id, poll_response: {poll_option_id: @poll_option.id}}
+          expect(@poll.response_for_respondent(@guest)).not_to be_nil
         end
       end
     end
@@ -86,26 +83,23 @@ describe PollResponsesController do
         expect(response).to redirect_to new_user_session_path
       end
 
-      it "redirects to the login page when invalid guest guid" do
-        patch :update, params: {id: @response.id, guest_guid: SecureRandom.uuid, poll_response: {poll_option_id: @other_option.id}}
-        expect(response).to redirect_to new_user_session_path
-      end
-
-      context "with a valid guest guid" do
+      context "with a remembered guest" do
         before do
           @guest = FactoryBot.create(:guest)
         end
 
         it "errors if the guest does not own the poll response" do
+          remember_guest(FactoryBot.create(:guest_attendance, event: @response.event, attendee: @guest))
           expect do
-            patch :update, params: {id: @response.id, guest_guid: @guest.guid, poll_response: {poll_option_id: @other_option.id}}
+            patch :update, params: {id: @response.id, poll_response: {poll_option_id: @other_option.id}}
           end.to raise_error(ActiveRecord::RecordNotFound)
         end
 
         it "updates the poll response if the guest owns it" do
           owned_response = FactoryBot.create(:poll_response, respondent: @guest)
+          remember_guest(FactoryBot.create(:guest_attendance, event: owned_response.event, attendee: @guest))
           other_option = FactoryBot.create(:poll_option, poll: owned_response.poll)
-          patch :update, params: {id: owned_response.id, guest_guid: @guest.guid, poll_response: {poll_option_id: other_option.id}}
+          patch :update, params: {id: owned_response.id, poll_response: {poll_option_id: other_option.id}}
           expect(owned_response.reload.poll_option).to eq other_option
         end
       end
