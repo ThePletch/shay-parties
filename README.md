@@ -59,12 +59,12 @@ This app doesn't do anything particularly unusual, as Rails apps go. It runs its
 
 Running `docker compose up` will spin up a server and all dependencies. The local development server will listen on [port 23000](http://localhost:23000). Sidecar containers will also run on boot to handle installing dependencies and running any pending migrations.
 
-If you use **`docker compose watch`** instead (Docker Compose 2.32+), the bundle installer, npm installer, and database migration sidecars restart automatically when `Gemfile`, `Gemfile.lock`, `package.json`, `package-lock.json`, or Ruby files under `db/migrate/` change.
+If you use **`docker compose watch`** instead (Docker Compose 2.32+), the bundle installer, bun installer, and database migration sidecars restart automatically when `Gemfile`, `Gemfile.lock`, `package.json`, `bun.lock`, or Ruby files under `db/migrate/` change.
 
 If you use plain `docker compose up` and change dependency versions, run the sidecars again to refresh installed gems and packages (and run migrations when needed):
 
 ```bash
-docker compose run bundle-installer && docker compose run npm-installer && docker compose run db-migrater
+docker compose run bundle-installer && docker compose run bun-installer && docker compose run db-migrater
 ```
 
 If you just want to run the test suite, you can spin up a shell (with dependencies) for testing by running the `docker-shell` executable in the `bin` directory:
@@ -85,11 +85,12 @@ To run locally without using Docker, you can just run the following commands fro
 
 ```bash
 bundle install
+bun install
 rails db:setup
 rails server
 ```
 
-The above commands assume you have Ruby and Bundler installed and have a Postgres server running on your machine.
+The above commands assume you have Ruby, Bundler, Bun, and Node.js installed and have a Postgres server running on your machine.
 
 Running the tests is as simple as `bundle exec rspec`.
 
