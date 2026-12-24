@@ -25,12 +25,13 @@ RSpec.describe "multipart emails", type: :mailer do
       mail = described_class.password_change(user)
 
       expect(mail.from).to eq(EventInviteMailer.invite(event: event, host: user, recipient_email: user.email, message: "").from)
+      expect(mail[:from].display_names).to eq(["Parties for All"])
     end
 
     describe "#reset_password_instructions" do
       let(:mail) { described_class.reset_password_instructions(user, "reset-token") }
 
-      it_behaves_like "a multipart email", ["Hello pat.o'brien@example.com!", "reset_password_token=reset-token"]
+      it_behaves_like "a multipart email", ["Hello pat.o'brien@example.com,", "Parties for All", "reset_password_token=reset-token"]
     end
 
     describe "#confirmation_instructions" do
