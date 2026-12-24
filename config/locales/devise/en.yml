@@ -6,6 +6,7 @@ en:
       confirmed: "Your email address has been successfully confirmed."
       send_instructions: "You will receive an email with instructions for how to confirm your email address in a few minutes."
       send_paranoid_instructions: "If your email address exists in our database, you will receive an email with instructions for how to confirm your email address in a few minutes."
+      resend: "Resend confirmation instructions"
     failure:
       already_authenticated: "You are already signed in."
       inactive: "Your account is not activated yet."
@@ -21,14 +22,31 @@ en:
     mailer:
       confirmation_instructions:
         subject: "Confirmation instructions"
+        welcome: "Welcome %{email}!"
+        body: "You can confirm your account email through the link below:"
+        cta: "Confirm my account"
       reset_password_instructions:
         subject: "Reset password instructions"
+        hello: "Hello %{email}!"
+        body: "Someone has requested a link to change your password. You can do this through the link below."
+        cta: "Change my password"
+        ignore: "If you didn't request this, please ignore this email."
+        no_change: "Your password won't change until you access the link above and create a new one."
       unlock_instructions:
         subject: "Unlock instructions"
+        hello: "Hello %{email}!"
+        body: "Your account has been locked due to an excessive number of unsuccessful sign in attempts."
+        cta_prompt: "Click the link below to unlock your account:"
+        cta: "Unlock my account"
       email_changed:
         subject: "Email Changed"
+        hello: "Hello %{email}!"
+        changing: "We're contacting you to notify you that your email is being changed to %{email}."
+        changed: "We're contacting you to notify you that your email has been changed to %{email}."
       password_change:
         subject: "Password Changed"
+        hello: "Hello %{email}!"
+        body: "We're contacting you to notify you that your password has been changed."
     omniauth_callbacks:
       failure: "Could not authenticate you from %{kind} because \"%{reason}\"."
       success: "Successfully authenticated from %{kind} account."
@@ -38,6 +56,12 @@ en:
       send_paranoid_instructions: "If your email address exists in our database, you will receive a password recovery link at your email address in a few minutes."
       updated: "Your password has been changed successfully. You are now signed in."
       updated_not_active: "Your password has been changed successfully."
+      new: "Forgot your password?"
+      edit: "Change your password"
+      send_instructions_button: "Send me reset password instructions"
+      new_password: "New password"
+      confirm_new_password: "Confirm new password"
+      change_password: "Change my password"
     registrations:
       destroyed: "Bye! Your account has been successfully cancelled. We hope to see you again soon."
       signed_up: "Welcome! You have signed up successfully."
@@ -51,6 +75,7 @@ en:
       minimum_password_length: "%{length} characters minimum"
       leave_password_blank: "leave blank if you don't want to change it"
       new_to_login: "...or log in"
+      pending_reconfirmation: "Currently waiting confirmation for: %{email}"
     sessions:
       signed_in: "Signed in successfully."
       signed_out: "Signed out successfully."
@@ -59,6 +84,12 @@ en:
       send_instructions: "You will receive an email with instructions for how to unlock your account in a few minutes."
       send_paranoid_instructions: "If your account exists, you will receive an email with instructions for how to unlock it in a few minutes."
       unlocked: "Your account has been unlocked successfully. Please sign in to continue."
+      resend: "Resend unlock instructions"
+    shared:
+      links:
+        confirmation: "Didn't receive confirmation instructions?"
+        unlock: "Didn't receive unlock instructions?"
+        omniauth: "Sign in with %{provider}"
   errors:
     messages:
       already_confirmed: "was already confirmed, please try signing in"
