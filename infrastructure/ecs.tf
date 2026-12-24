@@ -33,6 +33,9 @@ locals {
   }
 
   capacity_provider = "FARGATE_SPOT"
+  ecs_cluster_name  = "${var.name}-cluster"
+  ecs_service_name  = "${var.name}-main"
+  ecs_task_family   = "${var.name}-main"
   # default domain is not listening for ipv6 requests, so we need to use the `on.aws` domain for dualstack support
   dualstack_registry_endpoint = replace(
     replace(
@@ -79,7 +82,7 @@ resource "aws_ecr_lifecycle_policy" "delete_older" {
 }
 
 resource "aws_ecs_cluster" "main" {
-  name = "${var.name}-cluster"
+  name = local.ecs_cluster_name
 }
 
 // default to spot instances for savings - use regular fargate if
@@ -98,7 +101,7 @@ resource "aws_ecs_cluster_capacity_providers" "main" {
 
 resource "aws_ecs_service" "main" {
   cluster         = aws_ecs_cluster.main.id
-  name            = "${var.name}-main"
+  name            = local.ecs_service_name
   task_definition = aws_ecs_task_definition.main.arn
   desired_count   = 1
 
@@ -141,7 +144,7 @@ resource "random_string" "secret_key_base" {
 }
 
 resource "aws_ecs_task_definition" "main" {
-  family = "${var.name}-main"
+  family = local.ecs_task_family
 
   # this is really low CPU! this is because this app is not doing anything complicated
   # (and fargate is expensive)
