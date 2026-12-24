@@ -26,10 +26,10 @@
       .comment-body.body{id: "comment-#{comment.id}-body"}
         = Markdown.html(comment.body)
       - if comment.editable_by?(@authenticated_user)
-        .edit-form{id: "comment-#{comment.id}-edit"}
+        .edit-form{id: "comment-#{comment.id}-edit", hidden: true}
           = render 'comments/form', comment: comment
     - if @authenticated_user and !comment.deleted?
-      .reply-form{data: {id: comment.id}}
+      .reply-form{data: {id: comment.id}, hidden: true}
         = render 'comments/form', parent_comment: comment
       .comment-actions
         %a.btn.btn-sm.btn-link.link-secondary.link-underline-opacity-0.link-underline-opacity-100-hover.p-0.reply-button{data: {id: comment.id}}= t('comment.actions.reply')

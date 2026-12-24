@@ -1,4 +1,6 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+
+import { initComments } from './comments.js';
 
 function isHidden(element: HTMLElement): boolean {
   return element.hidden || element.style.display === 'none' || getComputedStyle(element).display === 'none';
@@ -27,10 +29,8 @@ function commentMarkup(): string {
   `;
 }
 
-async function loadComments(): Promise<void> {
-  vi.resetModules();
-  await import('./comments.js');
-  window.dispatchEvent(new Event('load'));
+function loadComments(): void {
+  initComments();
 }
 
 describe('comments', () => {

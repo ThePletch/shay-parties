@@ -9,11 +9,8 @@ function isHidden(element: HTMLElement): boolean {
 describe('withFetchProgressIndicator', () => {
   beforeEach(() => {
     document.body.innerHTML = `
-      <style>
-        #fetch-error, #fetch-in-progress { display: none; }
-      </style>
-      <small id="fetch-in-progress">Fetching address...</small>
-      <small id="fetch-error">There was an error fetching info for your address.</small>
+      <small id="fetch-in-progress" hidden>Fetching address...</small>
+      <small id="fetch-error" hidden>There was an error fetching info for your address.</small>
     `;
   });
 

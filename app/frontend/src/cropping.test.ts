@@ -23,26 +23,22 @@ function cropMarkup(initialYOffset: string): string {
   `;
 }
 
-async function waitForJqueryReady(): Promise<void> {
-  const jquery = (await import('jquery')).default;
-  await new Promise<void>((resolve) => {
-    jquery(() => {
-      resolve();
-    });
-  });
+function stubFrameSize(width: number, height: number): void {
+  const frame = document.querySelector<HTMLElement>('.event-photo-frame')!;
+  Object.defineProperty(frame, 'clientWidth', { configurable: true, get: () => width });
+  Object.defineProperty(frame, 'clientHeight', { configurable: true, get: () => height });
 }
 
 async function loadCropping(): Promise<typeof import('./cropping.js')> {
   vi.resetModules();
-  const cropping = await import('./cropping.js');
-  await waitForJqueryReady();
-  return cropping;
+  return import('./cropping.js');
 }
 
 describe('header photo cropping', () => {
   beforeEach(() => {
     vi.stubGlobal('Image', FakeImage);
     document.body.innerHTML = cropMarkup('40');
+    stubFrameSize(250, 66);
   });
 
   afterEach(() => {
@@ -80,8 +76,7 @@ describe('header photo cropping', () => {
 
   it('does not change the offset while the crop frame has no width', async () => {
     document.body.innerHTML = cropMarkup('40');
-    document.querySelector<HTMLElement>('.event-photo-frame')!.style.width = '0px';
-    document.querySelector<HTMLElement>('.event-photo-frame')!.style.height = '0px';
+    stubFrameSize(0, 0);
     const cropping = await loadCropping();
     await Promise.resolve();
 
