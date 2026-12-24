@@ -47,6 +47,23 @@ RSpec.describe "ImageTransform lambda handler" do
     expect(Base64.decode64(result[:body]).bytesize).to be > 0
   end
 
+  it "accepts the format key Active Storage includes on variant transformations" do
+    fixture = File.expand_path("fixtures/test_image.png", __dir__)
+    stub_s3_download(fixture)
+
+    result = invoke(
+      transformations: {
+        "format" => "png",
+        "resize" => "100",
+        "crop" => "100x50+0+0"
+      }
+    )
+
+    expect(result[:statusCode]).to eq(200)
+    expect(result[:contentType]).to eq("image/png")
+    expect(Base64.decode64(result[:body]).bytesize).to be > 0
+  end
+
   it "rejects unknown transformation keys" do
     fixture = File.expand_path("fixtures/test_image.png", __dir__)
     stub_s3_download(fixture)
