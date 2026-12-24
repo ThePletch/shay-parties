@@ -117,6 +117,104 @@ RSpec.describe "event show", type: :system do
     expect(Attendance.find_by(id: plus_one.id)).to be_present
   end
 
+  it "moves a guest RSVP, with its comments and poll answers, to a confirmed account with the same email" do
+    event = FactoryBot.create(:event)
+    poll = FactoryBot.create(:poll, event: event, question: "What should we eat?")
+    pizza = FactoryBot.create(:poll_option, poll: poll, choice: "Pizza")
+    user = FactoryBot.create(:user, name: "Maya Chen", email: "maya@example.com")
+
+    visit event_path(event)
+    find("label.btn", text: "Going").click
+    fill_in "Name", with: "Maya Chen"
+    fill_in "Email", with: "Maya@Example.com"
+    click_button "RSVP going"
+    expect(page).to have_text("Maya Chen · maya@example.com")
+
+    find(".comment-button", text: "Write a comment").click
+    within(".comment-form[data-id='new']") do
+      find("textarea").set("See you there")
+      click_button "Submit"
+    end
+    expect(page).to have_css(".comment .author", text: "Maya Chen")
+    expect(page).to have_text("See you there")
+
+    find("summary", text: "What should we eat?").click
+    find("label.poll-option-choice", text: "Pizza").click
+    click_button "Answer"
+    expect(page).to have_content("Responded to poll.")
+
+    guest = Guest.find_by!(email: "maya@example.com")
+    attendance = guest.attendances.find_by!(event: event)
+    comment = Comment.find_by!(event: event, body: "See you there")
+    poll_response = poll.responses.find_by!(respondent: guest)
+    expect(comment.creator).to eq guest
+    expect(poll_response.poll_option).to eq pizza
+
+    visit new_user_session_path
+    fill_in "Email", with: "maya@example.com"
+    fill_in "Password", with: "wordpass"
+    click_button "Log in"
+
+    visit event_path(event)
+    expect(page).to have_no_css(".rsvp-identity-summary", text: "Maya Chen")
+    find("label.btn", text: "Maybe").click
+
+    expect(page).to have_text("RSVP successful.")
+    expect(page).to have_css(".other-rsvps", text: "1 maybe · 0 can’t come")
+    find(".other-rsvps summary").click
+    expect(page).to have_css(".attendee-name", text: "You")
+    expect(page).to have_no_css(".rsvp-identity-summary")
+    expect(attendance.reload.attendee).to eq user
+    expect(attendance.rsvp_status).to eq "Maybe"
+    expect(attendance.plus_one?).to eq false
+    expect(comment.reload.creator).to eq user
+    expect(poll_response.reload.respondent).to eq user
+    expect(Guest.find_by(id: guest.id)).to be_nil
+    expect(event.attendances.count).to eq 1
+
+    find("summary", text: "What should we eat?").click
+    within("label.poll-option-choice", text: "Pizza") do
+      expect(page).to have_checked_field(type: "radio", with: pizza.id)
+    end
+  end
+
+  it "graduates a plus-one to an individual RSVP when a confirmed account with the same email RSVPs" do
+    event = FactoryBot.create(:event)
+    host_attendance = FactoryBot.create(:attendance, event: event, attendee: event.owner, rsvp_status: "Yes")
+    guest = FactoryBot.create(:guest, name: "Maya", email: "maya@example.com")
+    plus_one = FactoryBot.create(
+      :guest_attendance,
+      event: event,
+      parent_attendance: host_attendance,
+      attendee: guest,
+      rsvp_status: "Yes",
+    )
+    user = FactoryBot.create(:user, name: "Maya Chen", email: "maya@example.com")
+
+    visit event_path(event)
+    expect(page).to have_css(".attendee-plus-one", text: "Maya")
+    expect(page).to have_css(".with-attendee", text: "with #{event.owner.name}")
+
+    visit new_user_session_path
+    fill_in "Email", with: "maya@example.com"
+    fill_in "Password", with: "wordpass"
+    click_button "Log in"
+
+    visit event_path(event)
+    find("label.btn", text: "Going").click
+
+    expect(page).to have_text("RSVP successful.")
+    expect(page).to have_css(".attendee-name", text: "You")
+    expect(page).to have_no_css(".attendee-plus-one")
+    expect(page).to have_no_css(".with-attendee")
+    expect(plus_one.reload.attendee).to eq user
+    expect(plus_one.parent_attendance).to be_nil
+    expect(plus_one.rsvp_status).to eq "Yes"
+    expect(host_attendance.reload.plus_ones).to be_empty
+    expect(Guest.find_by(id: guest.id)).to be_nil
+    expect(event.attendances.count).to eq 2
+  end
+
   it "asks a guest for a name and email only after they choose a response" do
     event = FactoryBot.create(:event, title: "Rooftop potluck")
     visit event_path(event)
