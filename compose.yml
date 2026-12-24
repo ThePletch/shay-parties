@@ -53,6 +53,7 @@ x-default-service: &servicedefaults
   - &cache-app-dir ./:/usr/src/app:cached
   - &ssh-keys ~/.ssh/:/root/.ssh:cached # link ssh keys into container so that bun install works with private github repos
   restart: on-failure
+  mem_limit: 512m
 
 x-shell-depends: &shelldeps
 
@@ -260,6 +261,7 @@ services:
     ports:
     - "25432:5432"
     restart: on-failure
+    mem_limit: 3g
     volumes:
     - database-data:/var/lib/postgresql/data/:cached # persist data even if container shuts down
     entrypoint: "docker-entrypoint.sh -i"
