@@ -21,7 +21,7 @@ class Event < ApplicationRecord
   has_many :invite_sends, dependent: :destroy
   has_many :comments, dependent: :destroy
   has_many :polls, dependent: :destroy
-  belongs_to :address
+  belongs_to :address, optional: true
 
   accepts_nested_attributes_for :polls, allow_destroy: true
   accepts_nested_attributes_for :address

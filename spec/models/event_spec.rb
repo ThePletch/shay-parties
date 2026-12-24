@@ -5,6 +5,7 @@ RSpec.describe Event do
 
   it "lets you save a valid event" do
     huge_party = Event.new(
+      owner: FactoryBot.build(:user),
       start_time: DateTime.iso8601('2019-05-01T17:00:00+05:00'),
       end_time: DateTime.iso8601('2019-05-01T17:02:00+05:00')
     )
