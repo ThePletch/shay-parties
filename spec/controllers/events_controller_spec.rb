@@ -264,7 +264,7 @@ describe EventsController do
       event = FactoryBot.create(:event, owner: user)
       sign_in user
 
-      patch :update, params: {id: event.id, event: {
+      patch :update, params: {id: event.to_param, event: {
         address_id: prior_event.address_id,
       }}
 
@@ -276,7 +276,7 @@ describe EventsController do
       original_address_id = event.address_id
       sign_in event.owner
 
-      patch :update, params: {id: event.id, event: {
+      patch :update, params: {id: event.to_param, event: {
         address_id: original_address_id,
         title: event.title,
       }}
@@ -290,7 +290,7 @@ describe EventsController do
       victim_event = FactoryBot.create(:event)
       sign_in event.owner
 
-      patch :update, params: {id: event.id, event: {
+      patch :update, params: {id: event.to_param, event: {
         address_id: victim_event.address_id,
       }}
 
