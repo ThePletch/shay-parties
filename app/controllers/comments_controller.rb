@@ -3,9 +3,9 @@ class CommentsController < ApplicationController
   before_action :set_event, only: [:create]
   before_action :set_parent, only: [:create_reply]
   before_action :set_manageable_comment, only: [:update, :destroy, :undelete]
+  before_action :require_editable_comment!, only: [:update]
   before_action :require_confirmed_email_for_comment_body!, only: [:create, :create_reply, :update]
 
-  # TODO event owners should not have global edit permissions
   def update
     if @comment.update(comment_params.merge(editor: @authenticated_user))
       message = {notice: t('comment.updated')}
@@ -94,7 +94,7 @@ class CommentsController < ApplicationController
     begin
       @comment = @authenticated_user.comments.includes(:event, :editor).find(params[:id])
     rescue ActiveRecord::RecordNotFound
-      # if the user didn't make the comment, they can still edit/delete it
+      # if the user didn't make the comment, they can still delete it
       # if they're the owner of the event the comment was posted on.
       target_comment = Comment.includes(:event, :editor).find(params[:id])
       if !@authenticated_user.guest? and target_comment.event.owned_by?(@authenticated_user)
@@ -103,6 +103,10 @@ class CommentsController < ApplicationController
         raise
       end
     end
+  end
+
+  def require_editable_comment!
+    raise ActiveRecord::RecordNotFound unless @comment.editable_by?(@authenticated_user)
   end
 
   def set_parent
