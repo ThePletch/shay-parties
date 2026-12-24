@@ -32,5 +32,6 @@ module ShayParties
     config.active_record.belongs_to_required_by_default = true
     config.active_record.belongs_to_required_validates_foreign_key = false
     config.skip_email_confirmation = false
+    config.action_view.button_to_generates_button_tag = true
   end
 end

@@ -56,4 +56,18 @@ describe CommentsController do
       expect(response).to redirect_to(event_path(event))
     end
   end
+
+  describe "PUT #undelete" do
+    it "restores a deleted comment" do
+      host = FactoryBot.create(:user)
+      event = FactoryBot.create(:event, owner: host)
+      comment = FactoryBot.create(:comment, event: event, deleted_at: Time.current)
+      sign_in host
+
+      put :undelete, params: { id: comment.id }
+
+      expect(comment.reload.deleted_at).to be_nil
+      expect(response).to redirect_to(event_path(event))
+    end
+  end
 end
