@@ -45,3 +45,7 @@ ALWAYS use strong types. `any` is NEVER acceptable as a type for variables we co
 File names use kebab case (e.g. `dynamic-list-controller.ts`).
 
 Imports must be side-effect-free: modules export values, and initialization happens in entrypoints. For example, `controllers/index.ts` exports a registry of Stimulus controllers that `application.ts` registers with the Stimulus application.
+
+## Writing
+
+Do not write any copy longer than a few words yourself. Use placeholders where needed, and prompt the user to supply each necessary piece of copy when the change is complete, including translations. You may suggest wording when prompting for copy.
