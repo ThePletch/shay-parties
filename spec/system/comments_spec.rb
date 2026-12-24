@@ -25,6 +25,11 @@ RSpec.describe "comments", type: :system do
     accept_confirm { click_button "Delete" }
     expect(page).to have_text("[deleted]")
     expect(comment.reload).to be_deleted
+
+    click_button "Undelete"
+    expect(page).to have_text("See you there")
+    expect(page).to have_text("Comment restored.")
+    expect(comment.reload).not_to be_deleted
   end
 
   it "creates, replies to, and edits a comment" do

@@ -62,4 +62,22 @@ RSpec.describe "mailing lists", type: :system do
     expect(page).to have_no_css("tr", text: "alex@example.com")
     expect(page).to have_text("Removed alex@example.com.")
   end
+
+  it "matches unmatched addresses to accounts" do
+    user = FactoryBot.create(:user)
+    list = FactoryBot.create(:mailing_list, user: user, name: "Friends in town", emails: ["maya@example.com"])
+    matched = FactoryBot.create(:user, name: "Maya Chen", email: "maya@example.com")
+    sign_in user
+
+    visit mailing_list_path(list)
+    expect(page).to have_text("No account")
+
+    click_button "Match accounts"
+
+    expect(page).to have_text("Linked 1 address to an account.")
+    within("tr", text: "maya@example.com") do
+      expect(page).to have_text(matched.name)
+      expect(page).to have_no_text("No account")
+    end
+  end
 end
