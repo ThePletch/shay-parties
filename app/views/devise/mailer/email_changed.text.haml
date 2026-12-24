@@ -1,6 +1,6 @@
-! Hello #{@email}!
+!= t("devise.mailer.email_changed.hello", email: @email)
 \
 - if @resource.try(:unconfirmed_email?)
-  ! We're contacting you to notify you that your email is being changed to #{@resource.unconfirmed_email}.
+  != t("devise.mailer.email_changed.changing", email: @resource.unconfirmed_email)
 - else
-  ! We're contacting you to notify you that your email has been changed to #{@resource.email}.
+  != t("devise.mailer.email_changed.changed", email: @resource.email)

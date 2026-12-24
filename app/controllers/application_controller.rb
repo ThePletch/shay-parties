@@ -4,7 +4,7 @@ class ApplicationController < ActionController::Base
   protect_from_forgery with: :exception
 
   before_action :permit_additional_user_params, if: :devise_controller?
-  before_action :set_locale, :set_authenticated_user
+  before_action :set_locale, :set_authenticated_user, :set_sentry_user
   before_action :store_user_location!, if: :storable_location?
 
   def after_sign_in_path_for(resource_or_scope)
@@ -42,6 +42,10 @@ class ApplicationController < ActionController::Base
 
   def set_authenticated_user
     @authenticated_user = user_or_guest
+  end
+
+  def set_sentry_user
+    Sentry.set_user(current_user ? { id: current_user.id } : {})
   end
 
   def default_url_options

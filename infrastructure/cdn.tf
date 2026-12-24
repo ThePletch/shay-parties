@@ -17,7 +17,7 @@ data "aws_route53_zone" "root_domain" {
 }
 
 module "certificate" {
-  source = "git@github.com:ThePletch/infrastructure.git//modules/ssl-cert"
+  source = "git@github.com:ThePletch/infrastructure.git//modules/ssl-cert?ref=8500992037cadc20004334dbfdeccd87cca79395"
   providers = {
     aws = aws.northern_virginia
   }

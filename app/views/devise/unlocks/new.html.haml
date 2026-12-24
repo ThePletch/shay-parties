@@ -1,10 +1,9 @@
-%h2 Resend unlock instructions
-= form_for(resource, as: resource_name, url: unlock_path(resource_name), html: { method: :post }) do |f|
+= render "partials/still_translating"
+- title t("devise.unlocks.resend")
+%h1.title= t("devise.unlocks.resend")
+= bootstrap_form_for(resource, as: resource_name, url: unlock_path(resource_name), html: { method: :post }) do |f|
   = render "devise/shared/error_messages", resource: resource
-  .field
-    = f.label :email
-    %br/
-    = f.email_field :email, autofocus: true, autocomplete: "email"
+  = f.email_field :email, autofocus: true, autocomplete: "email", floating: true
   .actions
-    = f.submit "Resend unlock instructions"
+    = f.submit t("devise.unlocks.resend"), class: "btn btn-primary"
 = render "devise/shared/links"

@@ -18,6 +18,11 @@ When choosing infrastructure, use products that bill by usage instead of by time
 
 When writing tests, iterate on just the tests you've written until they pass, but when tests relevant to your change are passing, run the full test suite as a final check. It is not sufficient to ensure relevant tests are passing: your code is only working correctly if the entire test suite passes.
 
+
+### Agent notes
+
+Repo-specific investigation notes live in `.agent-notes/`. If you are in a worktree, reference and write to that directory in the main checkout of this repository. Read `.agent-notes/INDEX.md` before opening specific notes. Notes that are not specific to this repo live in `agent-notes`, alongside the main checkout of this repository.
+
 ## Coding style
 
 ### General
@@ -45,3 +50,7 @@ ALWAYS use strong types. `any` is NEVER acceptable as a type for variables we co
 File names use kebab case (e.g. `dynamic-list-controller.ts`).
 
 Imports must be side-effect-free: modules export values, and initialization happens in entrypoints. For example, `controllers/index.ts` exports a registry of Stimulus controllers that `application.ts` registers with the Stimulus application.
+
+## Writing
+
+Do not write any copy longer than a few words yourself. Use placeholders where needed, and prompt the user to supply each necessary piece of copy when the change is complete, including translations. You may suggest wording when prompting for copy.

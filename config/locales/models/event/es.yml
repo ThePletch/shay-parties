@@ -15,13 +15,13 @@ es:
       models:
         event:
           attributes:
+            end_time:
+              ends_before_start: Hora final debe ser después de la hora de inicio.
+              blank: Hora final no puede estar en blanco.
             start_time:
               blank: Hora de inicio no puede estar en blanco.
-            end_time:
-              blank: Hora final no puede estar en blanco.
-              ends_before_start: Hora final debe ser después de la hora de inicio.
   event:
-    created: Evento creado. Para invitar gente a su evento, envíeles el enlace de esta página junto con su invitación.
+    created: "Evento creado. Para invitar gente a su evento, envíeles el enlace de esta página junto con su invitación."
     updated: Evento actualizado exitosamente.
     destroyed: Evento eliminado exitosamente.
     add_to_gcal: 📅 Añadir a Google Calendar
@@ -53,17 +53,17 @@ es:
       plus_ones_unlimited: Ilimitados
     rsvp_list:
       headers:
-        'yes': "Sí (%{count})"
+        "yes": "Sí (%{count})"
         maybe: "Quizás (%{count})"
-        'no': "No (%{count})"
+        "no": "No (%{count})"
       empty_category: Todavía nadie.
       host_email_collection_header: Emails
     index:
       self: Sus Eventos
-      hosted_by: "Organizado por %{name}"
       attending:
         title: Eventos con su RSVP
         auth_required: Se necesita estar autenticado para ver su historial de RSVP.
+      hosted_by: "Organizado por %{name}"
       category:
         upcoming: Próximo
         past: Pasado
@@ -75,20 +75,20 @@ es:
       zero_state:
         message: Parece que no hay eventos aquí.
         click_to_make: Intente hacer clic en el botón de abajo para organizar un nuevo evento.
-        past_prompt: ¿Quería ver %{past_link} en su lugar?
+        past_prompt: "¿Quería ver %{past_link} en su lugar?"
         past_events: eventos pasados
-        upcoming_prompt: Intente ver %{upcoming_link} en su lugar.
+        upcoming_prompt: "Intente ver %{upcoming_link} en su lugar."
         upcoming_events: eventos próximos
       new_button:
         self: Organizar un evento nuevo
     show:
       time_separator: hasta
-      hosted_by_other: Organizado por %{name}
+      hosted_by_other: "Organizado por %{name}"
       hosted_by_you: Organizado por usted
       manage: Administrar
       edit: Editar evento
       copy_emails: Copiar emails de invitados
-      sign_in: "¿Tiene una cuenta? Inicie sesión"
+      sign_in: ¿Tiene una cuenta? Inicie sesión
       bring_someone: Traer a alguien
       plus_ones: "+1s"
       edit_plus_ones: Editar +1s
@@ -98,7 +98,7 @@ es:
       you: Usted
       remove: Eliminar
       restore: Deshacer
-      with_attendee: con %{name}
+      with_attendee: "con %{name}"
       going_count:
         one: "%{count} asiste"
         other: "%{count} asisten"
@@ -111,6 +111,4 @@ es:
         submit_maybe: RSVP quizás
         submit_cant: No asistiré
       testing_badge: Prueba de COVID requerida
-      requires_testing:
-        Se debe mostrar una foto de una prueba rápida de COVID negativa
-        de las últimas 24 horas para poder entrar a este evento.
+      requires_testing: Se debe mostrar una foto de una prueba rápida de COVID negativa de las últimas 24 horas para poder entrar a este evento.

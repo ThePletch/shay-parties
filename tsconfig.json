@@ -4,9 +4,8 @@
     // File Layout
     // "rootDir": "./src",
     // "outDir": "./dist",
-    "baseUrl": "./app/frontend/",
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./app/frontend/src/*"]
     },
     // Environment Settings
     // See also https://aka.ms/tsconfig/module

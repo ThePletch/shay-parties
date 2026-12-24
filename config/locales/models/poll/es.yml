@@ -17,11 +17,11 @@ es:
       destroy: Eliminar
       confirm_destroy: ¿Está seguro que quiere eliminar esta encuesta?
       title:
-        edit: Editar %{name}
+        edit: "Editar %{name}"
         new: Encuesta Nueva
       header:
-        edit: Editando %{name}
+        edit: "Editando %{name}"
         new: Encuesta Nueva
     rejection:
-      unauthenticated_html: Debe %{sign_in_link} o RSVP como invitado para responder a una encuesta.
+      unauthenticated_html: "Debe %{sign_in_link} o RSVP como invitado para responder a una encuesta."
       unauthenticated_sign_in_msg: iniciar sesión

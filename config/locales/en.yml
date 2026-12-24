@@ -25,3 +25,25 @@ en:
       day: "%b %-d, %Y"
       clock: "%l:%M %P"
       full: "%b %-d, %Y %l:%M %P"
+    am: am
+    pm: pm
+  date:
+    abbr_month_names:
+      -
+      - Jan
+      - Feb
+      - Mar
+      - Apr
+      - May
+      - Jun
+      - Jul
+      - Aug
+      - Sep
+      - Oct
+      - Nov
+      - Dec
+  helpers:
+    submit:
+      create: "Create %{model}"
+      update: "Update %{model}"
+      submit: "Save %{model}"

@@ -53,6 +53,13 @@ RSpec.describe Admin::UsersController, type: :controller do
       expect(response).to redirect_to(admin_user_path(target))
     end
 
+    it "unsuspends a user" do
+      target.update!(role: "suspended")
+      post :unsuspend, params: { id: target.to_param }
+      expect(target.reload).not_to be_suspended
+      expect(response).to redirect_to(admin_user_path(target))
+    end
+
     it "bans a user with a reason" do
       post :ban, params: { id: target.to_param, reason: "spam" }
       expect(target.reload).to be_banned

@@ -1,5 +1,5 @@
 import $ from 'jquery';
-import flatpickr from "flatpickr";
+import flatpickrImport from "flatpickr";
 
 import { refreshHeaderPhotoCrop } from '@/cropping.js';
 
@@ -80,7 +80,7 @@ function setCropOpen(open: boolean) {
   }
   crop.hidden = !open;
   button.setAttribute("aria-expanded", open ? "true" : "false");
-  const label = open ? button.dataset.hideLabel : button.dataset.showLabel;
+  const label = open ? button.dataset['hideLabel'] : button.dataset['showLabel'];
   if (label) {
     button.textContent = label;
   }
@@ -106,6 +106,8 @@ function handleAddressChange() {
     void updateAddressProperties(selectedId);
   }
 }
+
+const flatpickr = typeof flatpickrImport === "function" ? flatpickrImport : flatpickrImport.default;
 
 $(function() {
   configureDirectUpload(true);
@@ -136,7 +138,7 @@ $(function() {
 
   $("#event-photo-crop-toggle").on("click", () => {
     const crop = document.getElementById("event-photo-crop");
-    setCropOpen(crop?.hidden ?? true);
+    setCropOpen(crop == null || crop.hidden !== false);
   });
 
   $("#event_photo").on("change", (event) => {

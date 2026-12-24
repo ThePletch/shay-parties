@@ -4,10 +4,7 @@ RSpec.describe Event do
   include ActiveJob::TestHelper
 
   it "lets you save a valid event" do
-    huge_party = Event.new(
-      start_time: DateTime.iso8601('2019-05-01T17:00:00+05:00'),
-      end_time: DateTime.iso8601('2019-05-01T17:02:00+05:00')
-    )
+    huge_party = FactoryBot.build(:event)
     expect(huge_party).to be_valid
   end
 

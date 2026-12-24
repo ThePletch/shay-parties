@@ -1,5 +1,5 @@
 function previewUrl(form: HTMLFormElement): string | undefined {
-  return form.dataset.previewUrl;
+  return form.dataset['previewUrl'];
 }
 
 async function refreshInvitePreview() {

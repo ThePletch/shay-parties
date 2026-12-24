@@ -1,9 +1,9 @@
-= render 'partials/still_translating'
-%h2 Forgot your password?
-= form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f|
+= render "partials/still_translating"
+- title t("devise.passwords.new")
+%h1.title= t("devise.passwords.new")
+= bootstrap_form_for(resource, as: resource_name, url: password_path(resource_name), html: { method: :post }) do |f|
   = render "devise/shared/error_messages", resource: resource
-  .form-group
-    = f.label :email
-    = f.email_field :email, autofocus: true, autocomplete: "email", class: 'form-control'
+  = f.email_field :email, autofocus: true, autocomplete: "email", floating: true
   .actions
-    = f.submit "Send me reset password instructions", class: 'btn btn-primary'
+    = f.submit t("devise.passwords.send_instructions_button"), class: "btn btn-primary"
+= render "devise/shared/links"

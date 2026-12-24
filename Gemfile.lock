@@ -343,6 +343,13 @@ GEM
       ffi (~> 1.12)
       logger
     securerandom (0.4.1)
+    sentry-rails (7.3.0)
+      railties (>= 5.2.0)
+      sentry-ruby (~> 7.3.0)
+    sentry-ruby (7.3.0)
+      bigdecimal
+      concurrent-ruby (~> 1.0, >= 1.0.2)
+      logger
     temple (0.10.7)
     thor (1.5.0)
     tilt (2.10.0)
@@ -415,6 +422,8 @@ DEPENDENCIES
   rails-controller-testing (~> 1.0)
   rdoc (~> 8.0)
   rspec-rails (~> 6.0)
+  sentry-rails (~> 7.3)
+  sentry-ruby (~> 7.3)
   tzinfo-data
   vite_rails (~> 3.0)
   web-console (>= 3.3.0)
