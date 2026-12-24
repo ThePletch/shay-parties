@@ -122,7 +122,34 @@ describe AttendancesController do
         }
         expect(@event.attendances.count).to eq 2
         expect(plus_one.reload.parent_attendance).to be_nil
-        expect(plus_one.attendee.name).to eq @user.name
+        expect(plus_one.attendee).to eq @user
+        expect(plus_one.rsvp_status).to eq "Yes"
+        expect(Guest.find_by(id: guest_user.id)).to be_nil
+      end
+
+      it "takes over a guest RSVP with the same email" do
+        guest = FactoryBot.create(:guest, email: @user.email.upcase)
+        guest_attendance = FactoryBot.create(:guest_attendance, event: @event, attendee: guest, rsvp_status: "Maybe")
+        post :create, params: {
+          event_id: @event.to_param,
+          attendance: {rsvp_status: "Yes"},
+        }
+        expect(@event.attendances.count).to eq 1
+        expect(guest_attendance.reload.attendee).to eq @user
+        expect(guest_attendance.rsvp_status).to eq "Yes"
+        expect(response).to redirect_to(event_path(@event))
+      end
+
+      it "does not take over a guest RSVP while the user's email is unconfirmed" do
+        unconfirmed_user = FactoryBot.create(:user, :unconfirmed)
+        guest_attendance = FactoryBot.create(:guest_attendance, event: @event, attendee: FactoryBot.create(:guest, email: unconfirmed_user.email))
+        sign_in unconfirmed_user
+        post :create, params: {
+          event_id: @event.to_param,
+          attendance: {rsvp_status: "Yes"},
+        }
+        expect(@event.attendances.count).to eq 2
+        expect(guest_attendance.reload.attendee).to be_a Guest
       end
     end
   end

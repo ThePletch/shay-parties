@@ -61,6 +61,15 @@ describe PollResponsesController do
         attendance = @user.attendances.find_by(event_id: @poll.event.id)
         expect(attendance.rsvp_status).to eq "Yes"
       end
+
+      it "takes over a guest RSVP with the user's email instead of adding a maybe" do
+        guest_attendance = FactoryBot.create(:guest_attendance, event: @poll.event, attendee: FactoryBot.create(:guest, email: @user.email), rsvp_status: 'Yes')
+        post :create, params: {poll_id: @poll.id, poll_response: {poll_option_id: @poll_option.id}}
+
+        expect(@poll.event.attendances.count).to eq 1
+        expect(guest_attendance.reload.attendee).to eq @user
+        expect(guest_attendance.rsvp_status).to eq "Yes"
+      end
     end
   end
 

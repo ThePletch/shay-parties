@@ -7,6 +7,8 @@ class Guest < ApplicationRecord
   validates :name, presence: true
   validates :email, presence: true
 
+  normalizes :email, with: ->(email) { email.strip.downcase }
+
   before_create :generate_guid
 
   def guest?

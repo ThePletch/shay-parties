@@ -14,18 +14,19 @@ class AttendancesController < ApplicationController
     existing_plus_one_attendance = @event.attendances
                                          .includes(:guest)
                                          .where(
-                                            guest: {email: attendee.email}
+                                            guest: {email: Guest.normalize_value_for(:email, attendee.email)}
                                           )
                                          .where.not(attendance_id: nil)
                                          .take
-    @attendance = existing_plus_one_attendance || @event.attendances.build(
+    claimed_attendance = Attendance.claim_guest_rsvp!(event: @event, user: current_user) if user_signed_in?
+    @attendance = claimed_attendance || existing_plus_one_attendance || @event.attendances.build(
       attendee: attendee,
       rsvp_status: attendance_params[:rsvp_status],
     )
 
     # in case this is an existing attendance, erase its plus-one status and update its name.
     @attendance.parent_attendance = nil
-    @attendance.attendee.name = attendee.name
+    @attendance.attendee.name = attendee.name if @attendance.attendee.guest?
 
     if upsert(@attendance, @event)
       if @attendance.attendee.guest?
