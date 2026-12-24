@@ -201,7 +201,7 @@ describe AttendancesController do
     end
 
     context "unauthenticated" do
-      it "redirects to the login page when no guest guid" do
+      it "redirects to the login page when the guest is not remembered" do
         attendance = FactoryBot.create(:attendance, event: @event)
         patch :update, params: {id: attendance.id, attendance: {rsvp_status: 'No'}}
         expect(response).to redirect_to(new_user_session_path)
@@ -338,7 +338,7 @@ describe AttendancesController do
     end
 
     context "unauthenticated" do
-      it "redirects to the login page when no guest guid" do
+      it "redirects to the login page when the guest is not remembered" do
         attendance = FactoryBot.create(:attendance, event: @event)
         delete :destroy, params: {id: attendance.id}
         expect(response).to redirect_to(new_user_session_path)
