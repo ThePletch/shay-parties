@@ -29,12 +29,12 @@ export function applyHeaderPhotoCrop(
 
 export function initPendingHeaderPhotoCrops(root: ParentNode = document): void {
   root.querySelectorAll<HTMLImageElement>('img.hero-photo--pending').forEach((image) => {
-    if (image.dataset.cropInitialized === 'true') {
+    if (image.dataset['cropInitialized'] === 'true') {
       return;
     }
-    image.dataset.cropInitialized = 'true';
+    image.dataset['cropInitialized'] = 'true';
 
-    const cropYOffset = Number(image.dataset.cropYOffset ?? 0);
+    const cropYOffset = Number(image.dataset['cropYOffset'] ?? 0);
     const container = image.closest('.hero-image');
     if (!container) {
       return;
