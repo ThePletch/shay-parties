@@ -14,7 +14,7 @@ Parties for All provides the following features in a lightweight, simple interfa
   * Polls, for any questions that need answering
   * Threaded comments (including avatars via Gravatar)
 * RSVP tracking
-* Mailing list management (no support for sending emails directly, but provides an easy-to-copy list of email addresses for sending the email yourself)
+* Mailing list management
   * Additionally, access to easily contact all users who have RSVPed.
 
 ## Why?
