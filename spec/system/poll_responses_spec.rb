@@ -22,6 +22,7 @@ RSpec.describe "poll responses", type: :system do
       expect(page).to have_css(".poll-option-count", text: "1")
       expect(page).to have_checked_field(type: "radio", with: pizza.id)
     end
+    expect(page).to have_css("progress.poll-option-bar[value='1'][max='1']")
     expect(poll.responses.reload.map(&:poll_option)).to eq [pizza]
 
     find("label.poll-option-choice", text: "Tacos").click

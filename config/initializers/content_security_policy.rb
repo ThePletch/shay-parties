@@ -8,7 +8,7 @@ Rails.application.configure do
     policy.frame_src "https://challenges.cloudflare.com"
     policy.font_src :self, "https://fonts.gstatic.com"
     policy.script_src :self, "https://challenges.cloudflare.com", -> { ContentSecurityPolicySources.vite_dev_http_origins }
-    policy.style_src :self, :unsafe_inline, "https://fonts.googleapis.com", -> { ContentSecurityPolicySources.vite_dev_http_origins }
+    policy.style_src :self, "https://fonts.googleapis.com", -> { ContentSecurityPolicySources.vite_dev_http_origins }
     policy.img_src :self, :blob, "https://secure.gravatar.com", -> { ContentSecurityPolicySources.active_storage_s3_origins }, -> { ContentSecurityPolicySources.vite_dev_http_origins }
     policy.connect_src :self, "https://challenges.cloudflare.com", -> { ContentSecurityPolicySources.active_storage_s3_origins }, -> { ContentSecurityPolicySources.vite_dev_connect_origins }
   end
