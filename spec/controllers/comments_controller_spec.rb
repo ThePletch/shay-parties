@@ -43,6 +43,24 @@ describe CommentsController do
     end
   end
 
+  describe "PATCH #update" do
+    it "prevents a host from rewriting another user's comment but still allows delete" do
+      host = FactoryBot.create(:user)
+      event = FactoryBot.create(:event, owner: host)
+      comment = FactoryBot.create(:comment, event: event, body: "Original body")
+      sign_in host
+
+      expect {
+        patch :update, params: { id: comment.id, comment: { body: "Rewritten by host" } }
+      }.to raise_error(ActiveRecord::RecordNotFound)
+      expect(comment.reload.body).to eq("Original body")
+
+      delete :destroy, params: { id: comment.id }
+      expect(comment.reload.deleted_at).to be_present
+      expect(response).to redirect_to(event_path(event))
+    end
+  end
+
   describe "DELETE #destroy" do
     it "allows an unconfirmed host to soft-delete a comment on their event" do
       host = FactoryBot.create(:user, :unconfirmed)

@@ -13,6 +13,10 @@ module EventsHelper
     end
   end
 
+  def attendee_avatar(attendee)
+    image_tag Gravatar.url(attendee.email, size: 25), class: "avatar rounded-circle", alt: "", size: "25x25"
+  end
+
   def rsvps_order(attendances)
     attendances.includes(:attendee, parent_attendance: :attendee).sort_by do |attendance|
       [

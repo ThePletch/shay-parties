@@ -53,10 +53,4 @@ Rails.application.configure do
   config.file_watcher = ActiveSupport::EventedFileUpdateChecker
 
   config.skip_email_confirmation = true
-
-  config.to_prepare do
-    module Rails::ConsoleMethods
-      include CoreExtensions::ConsoleMethods
-    end
-  end
 end

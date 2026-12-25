@@ -23,5 +23,5 @@ es:
         edit: "Editando %{name}"
         new: Encuesta Nueva
     rejection:
-      unauthenticated_html: "Debe %{sign_in_link} o RSVP como invitado para responder a una encuesta."
+      unauthenticated_html: "Debe %{sign_in_link} o responder como invitado para contestar a una encuesta."
       unauthenticated_sign_in_msg: iniciar sesión

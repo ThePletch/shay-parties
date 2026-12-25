@@ -107,8 +107,8 @@ es:
         going: Sí
         maybe: Quizás
         cant: "No"
-        submit_going: Confirmar asistencia
-        submit_maybe: RSVP quizás
+        submit_going: Responder que sí
+        submit_maybe: Responder que quizás
         submit_cant: No asistiré
       testing_badge: Prueba de COVID requerida
       requires_testing: Se debe mostrar una foto de una prueba rápida de COVID negativa de las últimas 24 horas para poder entrar a este evento.

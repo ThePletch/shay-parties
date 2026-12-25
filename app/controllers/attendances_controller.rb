@@ -163,11 +163,11 @@ class AttendancesController < ApplicationController
   end
 
   def upsert(attendance, event)
-    attendance.update(attendance_params_for_upsert(attendance_params, event))
+    attendance.update(attendance_params_for_upsert(attendance, attendance_params, event))
   end
 
-  def attendance_params_for_upsert(params, event)
-    {
+  def attendance_params_for_upsert(attendance, params, event)
+    upsert_params = {
       **params,
       'event_id' => event.id,
       'plus_ones_attributes' => (attendance_params['plus_ones_attributes'] || {}).transform_values do |plus_one|
@@ -179,6 +179,8 @@ class AttendancesController < ApplicationController
         }
       end,
     }
+    upsert_params.except!('attendee_attributes', :attendee_attributes) unless attendance.attendee.guest?
+    upsert_params
   end
 
   def require_user_or_guest_auth

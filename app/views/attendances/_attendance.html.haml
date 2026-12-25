@@ -1,7 +1,7 @@
 - plus_one = attendance.attendance_id.present?
 - name = attendance.attendee == current_user ? t('event.show.you') : attendance.attendee.name
 %li.attendee-row{class: ('attendee-plus-one' if plus_one)}
-  = image_tag(Gravatar.url(attendance.attendee.email, size: 25), class: 'avatar rounded-circle', alt: '', size: '25x25')
+  = attendee_avatar(attendance.attendee)
   %span.attendee-name= name
   - if plus_one && attendance.parent_attendance&.attendee
     %small.text-muted.with-attendee= t('event.show.with_attendee', name: attendance.parent_attendance.attendee.name)

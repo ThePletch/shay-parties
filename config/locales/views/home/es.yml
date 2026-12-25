@@ -4,8 +4,8 @@ es:
       welcome: "Bienvenidos a Parties for All!"
       purpose: Puede organizar eventos con sus amigos aquí.
       rsvp_prompt:
-        full_text: "%{bolded_section}, abra el enlace que le envió el hospedador — así llega a la página del evento para RSVP."
-        bolded_section: Si está aquí para RSVP a un evento de un amigo
+        full_text: "%{bolded_section}, abra el enlace que le envió el hospedador — así llega a la página del evento para responder."
+        bolded_section: Si está aquí para responder a la invitación de un amigo
       invite_info: ""
       host_prompt:
         logged_in:

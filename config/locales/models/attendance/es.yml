@@ -53,12 +53,12 @@ es:
     form:
       add_plus_one: Añadir +1
       plus_ones_limit_prompt: "Puede invitar hasta %{count} +1(s)."
-      prompt_guest: RSVP como invitado
+      prompt_guest: Responder como invitado
       can_change_later: Podrá cambiar su RSVP más tarde.
       sign_in_alt: ...o iniciar sesión.
       buttons:
         update: Actualizar
-        create: RSVP
+        create: Responder
       labels:
         name: "NOMBRE:"
         email: "EMAIL:"

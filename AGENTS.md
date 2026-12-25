@@ -57,4 +57,4 @@ Imports must be side-effect-free: modules export values, and initialization happ
 
 ## Writing
 
-Do not write any copy longer than a few words yourself. Use placeholders where needed, and prompt the user to supply each necessary piece of copy when the change is complete, including translations. You may suggest wording when prompting for copy.
+Do not write or translate any copy longer than a few words yourself. Text of a sentence or more must come from the developer in every language. Use placeholders where needed, and prompt the developer to supply each necessary piece of copy, including translations, when the change is complete. You may suggest wording when prompting for copy.

@@ -3,8 +3,9 @@
 namespace :events do
   desc "Queue image transform jobs for event header photos missing a stored variant"
   task prewarm_header_images: :environment do
-    queued, skipped = queue_missing_header_image_transforms
+    queued, skipped, failed = queue_missing_header_image_transforms
     puts "Queued #{queued} header image transform job(s); skipped #{skipped} event(s) with existing variants."
+    abort "#{failed} header image transform job(s) failed." if failed.positive?
   end
 
   desc "Queue header image transform jobs and wait until they complete or exhaust retries"
@@ -26,11 +27,12 @@ namespace :events do
     was_immediate = scheduler.immediate
     scheduler.immediate = true
 
-    queued, skipped = queue_missing_header_image_transforms
+    queued, skipped, failed = queue_missing_header_image_transforms
     puts "Queued #{queued} header image transform job(s); skipped #{skipped} event(s) with existing variants."
 
     drain_async_active_jobs!(scheduler)
     puts "Finished waiting for header image transform job(s)."
+    abort "#{failed} header image transform job(s) failed." if failed.positive?
   ensure
     scheduler.immediate = was_immediate unless was_immediate.nil?
   end
@@ -39,17 +41,23 @@ end
 def queue_missing_header_image_transforms
   queued = 0
   skipped = 0
+  failed = 0
 
   Event.with_attached_photo.joins(:photo_attachment).find_each do |event|
     if event.landing_page_photo_ready?
       skipped += 1
       next
     end
-    event.photo.blob.preprocessed(event.landing_page_photo_transformations)
-    queued += 1
+    begin
+      event.photo.blob.preprocessed(event.landing_page_photo_transformations)
+      queued += 1
+    rescue ActiveStorage::IntegrityError => error
+      failed += 1
+      warn "Header image transform failed for event #{event.id}: #{error.message}"
+    end
   end
 
-  [queued, skipped]
+  [queued, skipped, failed]
 end
 
 def drain_async_active_jobs!(scheduler)
