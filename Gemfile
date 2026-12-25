@@ -8,7 +8,7 @@ git_source(:github) do |repo_name|
 end
 
 # Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
-gem 'rails', '~> 7.0'
+gem 'rails', '~> 8.1'
 # Use postgresql as the database for Active Record
 gem 'pg', '~> 1.5.3'
 # Use Puma as the app server
@@ -24,7 +24,7 @@ gem 'jbuilder', '~> 2.5'
 gem 'carmen', '~> 1.1'
 
 # accounts and authentication
-gem 'devise', '~> 4.9.4'
+gem 'devise', '~> 5.0'
 # markdown for descriptions
 gem 'commonmarker', '~> 2.5'
 

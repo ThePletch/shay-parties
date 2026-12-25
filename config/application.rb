@@ -36,7 +36,6 @@ module ShayParties
 
     config.action_controller.per_form_csrf_tokens = true
     config.action_controller.forgery_protection_origin_check = true
-    ActiveSupport.to_time_preserves_timezone = true
     config.ssl_options = { hsts: { subdomains: true } }
 
     config.active_record.cache_versioning = true
@@ -82,7 +81,7 @@ module ShayParties
     config.active_record.verify_foreign_keys_for_fixtures = true
     config.active_record.partial_inserts = false
     config.active_record.automatic_scope_inversing = true
-    config.action_controller.raise_on_open_redirects = true
+    config.action_controller.action_on_open_redirect = :raise
 
     config.precompile_filter_parameters = true
     config.dom_testing_default_html_version = defined?(Nokogiri::HTML5) ? :html5 : :html4
@@ -109,9 +108,19 @@ module ShayParties
     config.action_view.sanitizer_vendor = Rails::HTML::Sanitizer.best_supported_vendor
     config.action_text.sanitizer_vendor = Rails::HTML::Sanitizer.best_supported_vendor
 
-    config.active_job.enqueue_after_transaction_commit = :default
     config.active_storage.web_image_content_types = %w( image/png image/jpeg image/gif image/webp )
     config.active_record.postgresql_adapter_decode_dates = true
     config.active_record.validate_migration_timestamps = true
+
+    config.after_initialize do
+      ActiveSupport.on_load(:active_job) do
+        self.enqueue_after_transaction_commit = true
+      end
+    end
+
+    console do
+      require "irb"
+      IRB::ExtendCommandBundle.include CoreExtensions::ConsoleMethods
+    end
   end
 end
