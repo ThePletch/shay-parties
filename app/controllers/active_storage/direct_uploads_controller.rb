@@ -30,7 +30,7 @@ class ActiveStorage::DirectUploadsController < ActiveStorage::BaseController
       return
     end
 
-    if byte_size <= 0 || byte_size > Event::HEADER_PHOTO_MAX_BYTE_SIZE
+    if byte_size <= 0 || byte_size > Rails.configuration.header_photo_max_byte_size
       head :unprocessable_content
     end
   end

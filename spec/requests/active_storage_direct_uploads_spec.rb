@@ -63,7 +63,7 @@ RSpec.describe "Active Storage direct uploads", type: :request do
         params: blob_params(
           filename: "huge.png",
           content_type: "image/png",
-          byte_size: Event::HEADER_PHOTO_MAX_BYTE_SIZE + 1
+          byte_size: Rails.configuration.header_photo_max_byte_size + 1
         ),
         as: :json
     }.not_to change(ActiveStorage::Blob, :count)
