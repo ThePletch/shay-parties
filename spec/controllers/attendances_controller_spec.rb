@@ -132,6 +132,25 @@ describe AttendancesController do
         expect(response).to redirect_to(event_path(@event))
       end
 
+      it "does not change the user's email when attendee attributes are posted" do
+        original_email = @user.email
+        original_name = @user.name
+
+        post :create, params: {
+          event_id: @event.to_param,
+          attendance: {
+            rsvp_status: "Yes",
+            attendee_attributes: {id: @user.id, name: "Hacked Name", email: "hacked@example.com"},
+          },
+        }
+
+        expect(response).to redirect_to(event_path(@event))
+        expect(@event.attendances.count).to eq 1
+        expect(@user.reload.email).to eq original_email
+        expect(@user.unconfirmed_email).to be_nil
+        expect(@user.name).to eq original_name
+      end
+
       it "registers an attendance with plus-ones" do
         post :create, params: {
           event_id: @event.to_param,
@@ -254,6 +273,25 @@ describe AttendancesController do
           expect(@guest.reload.email).not_to eq "taken@example.com"
         end
 
+        it "updates the guest email and clears confirmation" do
+          @guest.update!(email_confirmed_at: Time.current, confirmation_sent_at: Time.current)
+          remember_guest(@attendance)
+
+          patch :update, params: {
+            id: @attendance.id,
+            attendance: {
+              rsvp_status: "Yes",
+              attendee_attributes: {id: @guest.id, name: "Maya Chen", email: "maya@example.com"},
+            },
+          }
+
+          expect(response).to redirect_to(event_path(@event))
+          expect(@guest.reload.email).to eq "maya@example.com"
+          expect(@guest.name).to eq "Maya Chen"
+          expect(@guest.email_confirmed_at).to be_nil
+          expect(@guest.confirmation_sent_at).to be_nil
+        end
+
         it "does not alter other RSVPs for guests or users" do
           some_other_attendance = FactoryBot.create(:attendance, event: @event, rsvp_status: 'Yes')
           some_guest_attendance = FactoryBot.create(:guest_attendance, event: @event, rsvp_status: 'Yes')
@@ -294,6 +332,25 @@ describe AttendancesController do
         }
         expect(response).to redirect_to(event_path(@event))
         expect(@attendance.reload.rsvp_status).to eq 'Maybe'
+      end
+
+      it "does not change the user's email or unconfirmed email" do
+        original_email = @user.email
+        original_name = @user.name
+
+        patch :update, params: {
+          id: @attendance.id,
+          attendance: {
+            rsvp_status: "Maybe",
+            attendee_attributes: {id: @user.id, name: "Hacked Name", email: "hacked@example.com"},
+          },
+        }
+
+        expect(response).to redirect_to(event_path(@event))
+        expect(@attendance.reload.rsvp_status).to eq "Maybe"
+        expect(@user.reload.email).to eq original_email
+        expect(@user.unconfirmed_email).to be_nil
+        expect(@user.name).to eq original_name
       end
 
       # Mirrors dynamic-list controller form data: mark persisted +1 for destroy, append a new +1 row.
