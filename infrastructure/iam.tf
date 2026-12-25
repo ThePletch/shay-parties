@@ -46,9 +46,13 @@ data "aws_iam_policy_document" "github_assume_role" {
     }
 
     condition {
-      test     = "StringLike"
+      test     = var.environment == "production" ? "StringEquals" : "StringLike"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github.organization}/${var.github.repository}:*"]
+      values = [
+        var.environment == "production" ?
+        "repo:${var.github.organization}/${var.github.repository}:environment:${var.environment}" :
+        "repo:${var.github.organization}/${var.github.repository}:*"
+      ]
     }
   }
 }
