@@ -71,6 +71,17 @@ $hero-gradient-height: 200px;
   cursor: pointer;
 }
 
+.rsvp-identity-summary {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.6rem;
+  justify-content: center;
+  margin-bottom: 0.75rem;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
+
 .rsvp-choices {
   display: flex;
   flex-wrap: wrap;

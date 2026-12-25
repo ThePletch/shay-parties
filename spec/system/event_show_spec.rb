@@ -225,7 +225,7 @@ RSpec.describe "event show", type: :system do
     fill_in "Email", with: "maya@example.com"
     click_button "RSVP going"
 
-    expect(page).to have_text("You're RSVP'd as maya@example.com")
+    expect(page).to have_text("You're RSVPed as maya@example.com")
     expect(page).to have_text("Maya Chen · maya@example.com")
     expect(page).to have_current_path(event_path(event))
 
@@ -236,6 +236,29 @@ RSpec.describe "event show", type: :system do
 
     visit event_path(other_event)
     expect(page).to have_no_css(".rsvp-identity-summary", text: "Maya Chen")
+  end
+
+  it "lets someone who is not the remembered guest start over from the identity summary or its edit fields" do
+    event = FactoryBot.create(:event)
+
+    ["maya@example.com", "sam@example.com"].each do |email|
+      visit event_path(event)
+      find("label.btn", text: "Going").click
+      fill_in "Name", with: "Maya Chen"
+      fill_in "Email", with: email
+      click_button "RSVP going"
+      expect(page).to have_css(".rsvp-identity-summary", text: "Maya Chen · #{email}")
+
+      if email == "sam@example.com"
+        within(".rsvp-identity-summary") { click_button "Edit" }
+        expect(page).to have_no_css(".rsvp-identity-summary")
+      end
+      click_button "Not you?"
+
+      expect(page).to have_no_button("Not you?")
+      expect(page).to have_no_text(email)
+      expect(event.attendances.where(rsvp_status: "Yes").map { |attendance| attendance.attendee.email }).to include(email)
+    end
   end
 
   it "emails a confirmation link when a guest RSVPs again with the same email" do
