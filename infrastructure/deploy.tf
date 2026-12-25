@@ -27,6 +27,33 @@ data "github_repository" "main" {
 resource "github_repository_environment" "deploy_env" {
   environment = var.environment
   repository  = data.github_repository.main.name
+
+  dynamic "deployment_branch_policy" {
+    for_each = var.environment == "production" ? [1] : []
+
+    content {
+      protected_branches     = false
+      custom_branch_policies = true
+    }
+  }
+}
+
+resource "github_repository_environment_deployment_policy" "production_branch" {
+  count = var.environment == "production" ? 1 : 0
+
+  repository     = data.github_repository.main.name
+  environment    = github_repository_environment.deploy_env.environment
+  branch_pattern = var.github.auto_deploy_branch
+}
+
+resource "github_branch_protection" "master" {
+  count = var.environment == "production" ? 1 : 0
+
+  repository_id       = data.github_repository.main.node_id
+  pattern             = var.github.auto_deploy_branch
+  enforce_admins      = false
+  allows_deletions    = false
+  allows_force_pushes = false
 }
 
 resource "github_actions_environment_variable" "deploy_variables" {
