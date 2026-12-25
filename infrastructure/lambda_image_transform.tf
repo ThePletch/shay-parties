@@ -61,6 +61,11 @@ resource "aws_lambda_function" "image_transform" {
     command = ["handler.lambda_handler"]
   }
 
+  logging_config {
+    log_format = "Text"
+    log_group  = aws_cloudwatch_log_group.image_transform_lambda[0].name
+  }
+
   # Deploy workflow owns image updates via UpdateFunctionCode after each ECR push.
   lifecycle {
     ignore_changes = [

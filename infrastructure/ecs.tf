@@ -188,9 +188,8 @@ resource "aws_ecs_task_definition" "main" {
       logConfiguration = {
         logDriver = "awslogs",
         options = {
-          awslogs-group         = "${var.name}-logs"
+          awslogs-group         = aws_cloudwatch_log_group.application.name
           awslogs-region        = "us-east-2"
-          awslogs-create-group  = "true"
           awslogs-stream-prefix = "parties"
         }
       }
