@@ -51,6 +51,10 @@ File names use kebab case (e.g. `dynamic-list-controller.ts`).
 
 Imports must be side-effect-free: modules export values, and initialization happens in entrypoints. For example, `controllers/index.ts` exports a registry of Stimulus controllers that `application.ts` registers with the Stimulus application.
 
+### Rails
+
+* Keep hardcoded application settings in Rails configuration, and read them through `Rails.configuration`. Put shared defaults in `config/application.rb` and environment-specific values in the matching environment file. Do not store those settings as constants on models or other application objects.
+
 ## Writing
 
-Do not write or translate any copy longer than a few words yourself. Text of a sentence or more must come from the user in every language. Use placeholders where needed, and prompt the user to supply each necessary piece of copy, including translations, when the change is complete. You may suggest wording when prompting for copy.
+Do not write or translate any copy longer than a few words yourself. Text of a sentence or more must come from the developer in every language. Use placeholders where needed, and prompt the developer to supply each necessary piece of copy, including translations, when the change is complete. You may suggest wording when prompting for copy.

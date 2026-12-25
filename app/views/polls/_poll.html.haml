@@ -17,7 +17,6 @@
       = respondent_form.hidden_field :email
     %ul.poll-options.list-group
       - counts_by_option.each do |option, count|
-        - percentage = total_response_count.zero? ? 0 : (100.0 * count / total_response_count).round
         %li.poll-option.list-group-item
           %label.poll-option-choice
             = f.radio_button :poll_option_id, option.id, disabled: respondent.nil?, class: 'form-check-input mt-0 flex-shrink-0'
@@ -26,7 +25,7 @@
               - if count > 0
                 = count
           - if count > 0
-            .poll-option-bar{role: 'progressbar', 'aria-valuenow': count, 'aria-valuemin': 0, 'aria-valuemax': total_response_count, 'aria-label': option.choice, style: "width: #{percentage}%"}
+            %progress.poll-option-bar{value: count, max: total_response_count, aria: {label: option.choice}}
   - unless respondent.nil?
     .poll-actions
       - submit_label = poll_response.persisted? ? t('poll_response.form.update') : t('poll_response.form.create')

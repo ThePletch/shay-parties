@@ -8,7 +8,7 @@
   = f.password_field :password_confirmation, autocomplete: "off", floating: true
   - if Cloudflare::Turnstile.enabled?
     .mb-3
-      %script{src: "https://challenges.cloudflare.com/turnstile/v0/api.js", async: true, defer: true}
+      %script{src: "https://challenges.cloudflare.com/turnstile/v0/api.js", async: true, defer: true, nonce: content_security_policy_nonce}
       .cf-turnstile{"data-sitekey" => Cloudflare::Turnstile.site_key}
   .actions
     = f.submit t("devise.registrations.new"), class: "btn btn-primary"

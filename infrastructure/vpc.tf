@@ -53,15 +53,19 @@ resource "aws_route_table_association" "public" {
   route_table_id = aws_route_table.public.id
 }
 
+data "aws_ec2_managed_prefix_list" "cloudfront_origin_facing_ipv6" {
+  name = "com.amazonaws.global.ipv6.cloudfront.origin-facing"
+}
+
 resource "aws_security_group" "http" {
   name   = "${var.name}-sg"
   vpc_id = aws_vpc.main.id
 
   ingress {
-    from_port        = var.internal_port
-    to_port          = var.internal_port
-    protocol         = "tcp"
-    ipv6_cidr_blocks = ["::/0"]
+    from_port       = var.internal_port
+    to_port         = var.internal_port
+    protocol        = "tcp"
+    prefix_list_ids = [data.aws_ec2_managed_prefix_list.cloudfront_origin_facing_ipv6.id]
   }
 
   egress {
