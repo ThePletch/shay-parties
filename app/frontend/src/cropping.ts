@@ -1,42 +1,40 @@
-import $ from 'jquery';
-
 import { headerPhotoCropObjectPosition } from '@/header-photo-crop.js';
 
 class CropAdjuster {
-  private image: JQuery<HTMLElement>;
+  private image: HTMLImageElement;
 
   private rawYOffset: number;
   private dragging: boolean;
   private imageLoaded: boolean;
-  private parentDiv: JQuery<HTMLElement>;
+  private parentDiv: HTMLElement;
   private rawDimensions: { height: number; width: number; } | undefined;
 
-  constructor(image: JQuery<HTMLElement>) {
+  constructor(image: HTMLImageElement, parentDiv: HTMLElement) {
     this.image = image;
-    this.rawYOffset = -this.image.data('initial-y-offset');
+    this.rawYOffset = -Number(this.image.dataset['initialYOffset'] ?? 0);
     this.dragging = false;
     this.imageLoaded = false;
+    this.parentDiv = parentDiv;
 
-    this.parentDiv = this.image.closest('.event-photo-frame');
-    this.parentDiv.on('mousedown', (e) => {
-      e.preventDefault();
+    this.parentDiv.addEventListener('mousedown', (event) => {
+      event.preventDefault();
       this.dragging = true;
     });
-    this.parentDiv.on('mousemove', (e) => {
+    this.parentDiv.addEventListener('mousemove', (event) => {
       if (this.dragging && this.imageLoaded) {
-        this.shiftYOffset(e.originalEvent?.movementY ?? 0);
+        this.shiftYOffset(event.movementY);
       }
     });
-    $(window).on('mouseup', () => {
+    window.addEventListener('mouseup', () => {
       this.dragging = false;
     });
-    $(window).on('resize', () => {
+    window.addEventListener('resize', () => {
       this.updateImageShift();
     });
   }
 
   get parentDivHeight() {
-    return this.parentDiv.height() ?? 0;
+    return this.parentDiv.clientHeight;
   }
 
   scaleToNewImage(imageUrl: string, firstLoad: boolean = false) {
@@ -80,7 +78,10 @@ class CropAdjuster {
       ),
       0,
     );
-    $('#event_photo_crop_y_offset').val(Math.round(-this.rawYOffset));
+    const offsetField = document.getElementById('event_photo_crop_y_offset') as HTMLInputElement | null;
+    if (offsetField) {
+      offsetField.value = String(Math.round(-this.rawYOffset));
+    }
     this.updateImageShift();
   }
 
@@ -89,17 +90,15 @@ class CropAdjuster {
       return;
     }
 
-    this.image.css({
-      objectPosition: headerPhotoCropObjectPosition(
-        -this.rawYOffset,
-        this.parentDiv.width() ?? 0,
-        this.rawDimensions.width,
-      ),
-    });
+    this.image.style.objectPosition = headerPhotoCropObjectPosition(
+      -this.rawYOffset,
+      this.parentDiv.clientWidth,
+      this.rawDimensions.width,
+    );
   }
 
   imageScaleFactor() {
-    return (this.parentDiv.width() ?? 0) / (this.rawDimensions?.width ?? 1);
+    return this.parentDiv.clientWidth / (this.rawDimensions?.width ?? 1);
   }
 
   scaledImageHeight() {
@@ -120,24 +119,29 @@ export function refreshHeaderPhotoCrop() {
   adjuster?.refresh();
 }
 
-$(function () {
-  const preview = $("#photo-preview");
-  if (preview.length === 0) {
+function initHeaderPhotoCrop() {
+  const preview = document.getElementById("photo-preview") as HTMLImageElement | null;
+  if (!preview) {
     return;
   }
 
-  adjuster = new CropAdjuster(preview);
+  const parentDiv = preview.closest('.event-photo-frame');
+  if (!(parentDiv instanceof HTMLElement)) {
+    return;
+  }
+
+  adjuster = new CropAdjuster(preview, parentDiv);
 
   function loadImagePreview(input: HTMLInputElement, firstLoad = false) {
-    if (!adjuster) {
+    if (!adjuster || !preview) {
       return;
     }
     if (input.files != null && input.files.length > 0) {
       const src = URL.createObjectURL(input.files[0]!);
       adjuster.scaleToNewImage(src, firstLoad);
-      $("#photo-preview").attr('src', src);
+      preview.src = src;
     } else {
-      const imageSrc = $('#photo-preview').attr('src');
+      const imageSrc = preview.getAttribute('src');
       if (!imageSrc) {
         return;
       }
@@ -145,13 +149,18 @@ $(function () {
     }
   }
 
-  $('input[type="file"]#event_photo').on('change', (e) => {
-    loadImagePreview(e.target as HTMLInputElement, false);
+  const eventPhotoInput = document.querySelector<HTMLInputElement>('input[type="file"]#event_photo');
+  eventPhotoInput?.addEventListener('change', (event) => {
+    loadImagePreview(event.target as HTMLInputElement, false);
   });
 
-  const [eventPhotoInput] = $('input[type="file"]#event_photo');
-
   if (eventPhotoInput) {
-    loadImagePreview(eventPhotoInput as HTMLInputElement, true);
+    loadImagePreview(eventPhotoInput, true);
   }
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initHeaderPhotoCrop);
+} else {
+  initHeaderPhotoCrop();
+}

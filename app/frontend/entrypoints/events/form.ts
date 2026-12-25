@@ -1,4 +1,3 @@
-import $ from 'jquery';
 import flatpickrImport from "flatpickr";
 
 import { refreshHeaderPhotoCrop } from '@/cropping.js';
@@ -7,69 +6,90 @@ import { configureDirectUpload } from '@/form.js';
 import { withFetchProgressIndicator } from '@/remote-calls.js'
 
 const addressAttributeToFormFieldMap = {
-  street: "#event_address_attributes_street",
-  street2: "#event_address_attributes_street2",
-  city: "#event_address_attributes_city",
-  state: "#event_address_attributes_state",
-  zip_code: "#event_address_attributes_zip_code"
+  street: "event_address_attributes_street",
+  street2: "event_address_attributes_street2",
+  city: "event_address_attributes_city",
+  state: "event_address_attributes_state",
+  zip_code: "event_address_attributes_zip_code"
 };
 type AddressAttribute = keyof typeof addressAttributeToFormFieldMap;
+type AddressField = HTMLInputElement | HTMLSelectElement;
 
 function forEachAddressAttribute(callback: (key: AddressAttribute) => void) {
   (Object.keys(addressAttributeToFormFieldMap) as AddressAttribute[]).forEach(callback);
 }
 
+function addressField(key: AddressAttribute): AddressField | null {
+  return document.getElementById(addressAttributeToFormFieldMap[key]) as AddressField | null;
+}
+
 async function updateAddressProperties(addressId: string) {
   return withFetchProgressIndicator(async function () {
-    const response: Record<AddressAttribute, string> = await $.get({
-      url: `/addresses/${addressId}/`,
+    const response = await fetch(`/addresses/${addressId}/`, {
       headers: {
         Accept: 'application/json',
       },
     });
+    if (!response.ok) {
+      throw new Error('address fetch failed');
+    }
+    const address = await response.json() as Record<AddressAttribute, string>;
 
     forEachAddressAttribute((key) => {
-      const correspondingField = $(addressAttributeToFormFieldMap[key]);
-      correspondingField.val(response[key]);
-      correspondingField.prop('disabled', true);
+      const correspondingField = addressField(key);
+      if (!correspondingField) {
+        return;
+      }
+      correspondingField.value = address[key];
+      correspondingField.disabled = true;
     });
     renderLocationSummary();
   });
 }
 
-function addressFieldValue(selector: string) {
-  return $(selector).val()?.toString().trim() ?? "";
+function addressFieldValue(key: AddressAttribute) {
+  return addressField(key)?.value.trim() ?? "";
 }
 
 function locationSummaryText() {
-  const street = addressFieldValue(addressAttributeToFormFieldMap.street);
-  const unit = addressFieldValue(addressAttributeToFormFieldMap.street2);
-  const city = addressFieldValue(addressAttributeToFormFieldMap.city);
-  const state = addressFieldValue(addressAttributeToFormFieldMap.state);
-  const zipCode = addressFieldValue(addressAttributeToFormFieldMap.zip_code);
+  const street = addressFieldValue("street");
+  const unit = addressFieldValue("street2");
+  const city = addressFieldValue("city");
+  const state = addressFieldValue("state");
+  const zipCode = addressFieldValue("zip_code");
   const firstLine = [street, unit].filter((part) => part.length > 0).join(", ");
   const cityState = [city, state].filter((part) => part.length > 0).join(", ");
   const secondLine = [cityState, zipCode].filter((part) => part.length > 0).join(" ");
   return [firstLine, secondLine].filter((part) => part.length > 0).join(", ");
 }
 
+function setHidden(id: string, hidden: boolean): void {
+  const element = document.getElementById(id);
+  if (element) {
+    element.hidden = hidden;
+  }
+}
+
 function renderLocationSummary() {
   const line = locationSummaryText();
   const filled = line.length > 0;
-  $("#event-location-line").text(line);
-  $("#event-location-filled").prop("hidden", !filled);
-  $("#event-location-add").prop("hidden", filled);
+  const locationLine = document.getElementById("event-location-line");
+  if (locationLine) {
+    locationLine.textContent = line;
+  }
+  setHidden("event-location-filled", !filled);
+  setHidden("event-location-add", filled);
 }
 
 function showLocationEditor() {
-  $("#event-location-summary").prop("hidden", true);
-  $("#event-location-editor").prop("hidden", false);
+  setHidden("event-location-summary", true);
+  setHidden("event-location-editor", false);
 }
 
 function hideLocationEditor() {
   renderLocationSummary();
-  $("#event-location-editor").prop("hidden", true);
-  $("#event-location-summary").prop("hidden", false);
+  setHidden("event-location-editor", true);
+  setHidden("event-location-summary", false);
 }
 
 function setCropOpen(open: boolean) {
@@ -90,16 +110,18 @@ function setCropOpen(open: boolean) {
 }
 
 function clearAddressProperties() {
-  $("#fetch-error").hide();
+  setHidden("fetch-error", true);
 
   forEachAddressAttribute((key) => {
-    const correspondingField = $(addressAttributeToFormFieldMap[key]);
-    correspondingField.prop('disabled', false);
+    const correspondingField = addressField(key);
+    if (correspondingField) {
+      correspondingField.disabled = false;
+    }
   });
 }
 
 function handleAddressChange() {
-  const selectedId = $("#event_address_id").val()?.toString() ?? "";
+  const selectedId = (document.getElementById("event_address_id") as HTMLInputElement | HTMLSelectElement | null)?.value ?? "";
   if (selectedId === "") {
     clearAddressProperties();
   } else {
@@ -109,7 +131,7 @@ function handleAddressChange() {
 
 const flatpickr = typeof flatpickrImport === "function" ? flatpickrImport : flatpickrImport.default;
 
-$(function() {
+function initEventForm() {
   configureDirectUpload(true);
 
   flatpickr(
@@ -124,33 +146,47 @@ $(function() {
     }
   );
 
-  if ($("#event_address_id").length > 0) {
-    $("#event_address_id").on('change', handleAddressChange);
+  const addressSelect = document.getElementById("event_address_id");
+  if (addressSelect) {
+    addressSelect.addEventListener('change', handleAddressChange);
     handleAddressChange();
   }
 
-  $("#event-location-add, #event-location-change").on("click", showLocationEditor);
-  $("#event-location-done").on("click", hideLocationEditor);
+  document.getElementById("event-location-add")?.addEventListener("click", showLocationEditor);
+  document.getElementById("event-location-change")?.addEventListener("click", showLocationEditor);
+  document.getElementById("event-location-done")?.addEventListener("click", hideLocationEditor);
 
-  $("#event_requires_testing").on("change", (event) => {
-    $("#event-testing-help").prop("hidden", !(event.target as HTMLInputElement).checked);
+  document.getElementById("event_requires_testing")?.addEventListener("change", (event) => {
+    setHidden("event-testing-help", !(event.target as HTMLInputElement).checked);
   });
 
-  $("#event-photo-crop-toggle").on("click", () => {
+  document.getElementById("event-photo-crop-toggle")?.addEventListener("click", () => {
     const crop = document.getElementById("event-photo-crop");
     setCropOpen(crop == null || crop.hidden !== false);
   });
 
-  $("#event_photo").on("change", (event) => {
+  document.getElementById("event_photo")?.addEventListener("change", (event) => {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     if (!file) {
       return;
     }
-    $("#event-photo-add").prop("hidden", true);
-    $("#event-photo-chosen").prop("hidden", false);
-    $("#event-photo-name").text(file.name);
-    $("#event-photo-thumb").attr("src", URL.createObjectURL(file));
+    setHidden("event-photo-add", true);
+    setHidden("event-photo-chosen", false);
+    const photoName = document.getElementById("event-photo-name");
+    if (photoName) {
+      photoName.textContent = file.name;
+    }
+    const photoThumb = document.getElementById("event-photo-thumb") as HTMLImageElement | null;
+    if (photoThumb) {
+      photoThumb.src = URL.createObjectURL(file);
+    }
     setCropOpen(true);
   });
-});
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initEventForm);
+} else {
+  initEventForm();
+}

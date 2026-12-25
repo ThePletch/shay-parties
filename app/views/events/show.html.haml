@@ -50,5 +50,5 @@
     = render @event.root_comments, comments: @event.comments
     - if @authenticated_user
       %a.comment-button.link-secondary.link-underline-opacity-0.link-underline-opacity-100-hover{data: {id: 'new'}}= t('comment.actions.new')
-      .comment-form{data: {id: 'new'}}
+      .comment-form{data: {id: 'new'}, hidden: true}
         = render 'comments/form', event: @event

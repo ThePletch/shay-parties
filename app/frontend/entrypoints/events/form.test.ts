@@ -12,11 +12,8 @@ function formMarkup(): string {
     <input id="event_address_attributes_city" value="" />
     <input id="event_address_attributes_state" value="" />
     <input id="event_address_attributes_zip_code" value="" />
-    <style>
-      #fetch-error, #fetch-in-progress { display: none; }
-    </style>
-    <small id="fetch-in-progress">Fetching address...</small>
-    <small id="fetch-error">There was an error fetching info for your address.</small>
+    <small id="fetch-in-progress" hidden>Fetching address...</small>
+    <small id="fetch-error" hidden>There was an error fetching info for your address.</small>
     <div id="event-location-summary">
       <div id="event-location-filled" hidden>
         <p id="event-location-line"></p>
@@ -46,19 +43,9 @@ function formMarkup(): string {
   `;
 }
 
-async function waitForJqueryReady(): Promise<void> {
-  const jquery = (await import('jquery')).default;
-  await new Promise<void>((resolve) => {
-    jquery(() => {
-      resolve();
-    });
-  });
-}
-
 async function loadForm(): Promise<void> {
   vi.resetModules();
   await import('./form.js');
-  await waitForJqueryReady();
 }
 
 describe('event form', () => {
@@ -145,14 +132,16 @@ describe('event form', () => {
 
   it('fills and disables address fields from a prior address', async () => {
     await loadForm();
-    const jquery = await import('jquery');
-    const get = vi.spyOn(jquery.default, 'get').mockResolvedValue({
-      street: '9 Oak Street',
-      street2: 'Unit 2',
-      city: 'Santa Fe',
-      state: 'NM',
-      zip_code: '87501',
-    });
+    vi.mocked(fetch).mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        street: '9 Oak Street',
+        street2: 'Unit 2',
+        city: 'Santa Fe',
+        state: 'NM',
+        zip_code: '87501',
+      }),
+    } as Response);
 
     const select = document.getElementById('event_address_id') as HTMLInputElement;
     select.value = '42';
@@ -161,8 +150,7 @@ describe('event form', () => {
       expect((document.getElementById('event_address_attributes_street') as HTMLInputElement).value).toBe('9 Oak Street');
     });
 
-    expect(get).toHaveBeenCalledWith({
-      url: '/addresses/42/',
+    expect(fetch).toHaveBeenCalledWith('/addresses/42/', {
       headers: { Accept: 'application/json' },
     });
     expect((document.getElementById('event_address_attributes_street2') as HTMLInputElement).value).toBe('Unit 2');
@@ -174,8 +162,11 @@ describe('event form', () => {
 
   it('shows the fetch error when a prior address cannot be loaded', async () => {
     await loadForm();
-    const jquery = await import('jquery');
-    vi.spyOn(jquery.default, 'get').mockRejectedValue(new Error('not found'));
+    vi.mocked(fetch).mockResolvedValue({
+      ok: false,
+      status: 404,
+      json: async () => ({}),
+    } as Response);
 
     const swallowUnhandledRejection = () => {};
     process.on('unhandledRejection', swallowUnhandledRejection);
